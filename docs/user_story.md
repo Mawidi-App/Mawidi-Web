@@ -9,15 +9,17 @@
 - **Patient (Primary):** Finds doctors, books appointments remotely, manages bookings and receives updates.
 - **Clinic Staff (Primary):** Manages doctors, availability, bookings and daily queues.
 
+- **Platform Admin (Secondary):** Manages clinic accounts and access permissions, and views aggregate platform statistics.
+
 ## Backlog Summary
 
-- Total User Stories: 19
-- Must-Have: 13
-- Should-Have: 3
+- Total User Stories: 22
+- Must-Have: 15
+- Should-Have: 4
 - Nice-to-Have: 3
-- Total Estimated Points: 88
+- Total Estimated Points: 101
 - Mobile: 11 stories / 54 points
-- Web: 8 stories / 34 points
+- Web: 11 stories / 47 points
 
 ## Must-Have Stories (Priority 1)
 
@@ -85,16 +87,42 @@
 4. Given I am logged in, when I select Logout, then my session should end securely.
 5. Given I am a clinic manager, when I request another clinic's private booking data, then access is denied.
 
-**Technical Notes:** Use Flutter Web, Firebase Authentication and role-based access control. Authorized clinic accounts must be provisioned before login.
+6. Given I am a clinic manager, when I attempt to access the platform admin dashboard, then access is denied.
 
-**Dependencies:** Firebase configuration and authorized clinic account setup.
+**Technical Notes:** Use Flutter Web, Firebase Authentication and role-based access control. Share authentication components with US20 and route users according to verified roles. Enforce access server-side.
+
+**Dependencies:** Firebase configuration, shared authentication components with US20, and an authorized test clinic account for Sprint 1.
 
 **Testing Notes:** Follow TDD and the AAA pattern; test normal cases, edge cases and error conditions; use mocks for external dependencies when needed.
 
-### User Story #3: Manage Clinic Accounts
+### User Story #20: Platform Admin Login
+
+**As a** platform administrator  
+**I want to** securely log in to the admin dashboard  
+**So that** I can manage clinic accounts and platform access permissions.
+
+**Priority:** Must-Have  
+**Estimated Points:** 3  
+**Sprint:** 1  
+**Repository:** Mawidi-Web
+
+**Acceptance Criteria:**
+
+1. Given I have an authorized platform admin account, when I enter valid credentials, then I am redirected to the admin dashboard.
+2. Given I enter invalid credentials, when I attempt login, then a safe error message appears.
+3. Given I am a patient or clinic manager, when I request admin access, then access is denied.
+4. Given I am logged in as an admin, when I select Logout, then my session ends securely.
+
+**Technical Notes:** Use Flutter Web, Firebase Authentication, shared authentication components with US19, trusted role verification and Firebase Security Rules.
+
+**Dependencies:** Firebase configuration and secure initial admin account setup; shared authentication components with US19.
+
+**Testing Notes:** Follow TDD and the AAA pattern; test normal cases, edge cases and error conditions; use mocks for external dependencies when needed.
+
+### User Story #3: Manage Clinic Profile
 
 **As a** clinic manager  
-**I want to** manage my clinic profile and information  
+**I want to** view and update my own clinic profile  
 **So that** patients can access accurate clinic details and medical services.
 
 **Priority:** Must-Have  
@@ -109,7 +137,38 @@
 3. Given I update the clinic location, contact information or services, when I save the changes, then the updated information should be available to patients.
 4. Given I enter invalid or incomplete information, when I submit the form, then an appropriate validation message should appear.
 
-**Dependencies:** US19.
+5. Given I am a clinic manager, when I attempt to modify another clinic profile or account permissions, then access is denied.
+
+**Technical Notes:** Restrict updates to the manager’s own clinic profile; only platform admins may create clinic accounts or change access permissions.
+
+**Dependencies:** US19, US21, Firebase project configuration.
+
+**Testing Notes:** Follow TDD and the AAA pattern; test normal cases, edge cases and error conditions; use mocks for external dependencies when needed.
+
+### User Story #21: Create and Manage Clinic Accounts
+
+**As a** platform administrator  
+**I want to** create, view, update, activate and deactivate clinic accounts  
+**So that** only authorized clinics can use Mawidi.
+
+**Priority:** Must-Have  
+**Estimated Points:** 5  
+**Sprint:** 2  
+**Repository:** Mawidi-Web
+
+**Acceptance Criteria:**
+
+1. Given I am an authorized admin, when I open clinic management, then registered clinics and account statuses appear.
+2. Given I enter valid clinic and manager information, when I submit the form, then the clinic and authorized manager account are created.
+3. Given a clinic exists, when I update its account information, then changes are saved.
+4. Given a clinic is active, when I deactivate it, then protected clinic access is denied.
+5. Given a clinic is inactive, when I reactivate it, then authorized access is restored.
+6. Given invalid or duplicate information, when I submit it, then creation is rejected with an appropriate message.
+7. Given an unauthorized user requests account management, when the request is processed, then access is denied.
+
+**Technical Notes:** Use Flutter Web, Firestore, Firebase Authentication, Cloud Functions and Firebase Admin SDK for privileged operations. Preserve existing bookings on deactivation.
+
+**Dependencies:** US20; Firebase Authentication, Firestore and Cloud Functions configuration.
 
 **Testing Notes:** Follow TDD and the AAA pattern; test normal cases, edge cases and error conditions; use mocks for external dependencies when needed.
 
@@ -387,6 +446,33 @@
 
 **Testing Notes:** Follow TDD and the AAA pattern; test normal cases, edge cases and error conditions; use mocks for external dependencies when needed.
 
+
+### User Story #22: View Platform Dashboard
+
+**As a** platform administrator  
+**I want to** view aggregate platform statistics  
+**So that** I can monitor platform activity and overall performance.
+
+**Priority:** Should-Have  
+**Estimated Points:** 5  
+**Sprint:** 5  
+**Repository:** Mawidi-Web
+
+**Acceptance Criteria:**
+
+1. Given I am an authorized admin, when I open the dashboard, then clinic, doctor, patient and appointment totals appear.
+2. Given clinics have different statuses, when I view statistics, then active and inactive counts appear.
+3. Given appointment records exist, when I view statistics, then confirmed, completed, cancelled and rejected counts appear.
+4. Given records change, when statistics refresh, then current totals appear.
+5. Given no records exist, when I open the dashboard, then zero values or empty states appear.
+6. Given an unauthorized user requests statistics, when the request is processed, then access is denied.
+
+**Technical Notes:** Use Flutter Web and aggregate Firestore queries or trusted Cloud Functions. Show summary cards and charts without unnecessary personal or medical data.
+
+**Dependencies:** US20, US21, US01, US04, US07, US08, US10.
+
+**Testing Notes:** Follow TDD and the AAA pattern; test normal cases, edge cases and error conditions; use mocks for external dependencies when needed.
+
 ---
 
 ## Nice-to-Have Stories (Priority 3)
@@ -461,15 +547,15 @@
 
 | Sprint | Dates | Goal | Mobile Points | Web Points |
 |---|---|---|---:|---:|
-| 1 | 29 Nov – 5 Dec 2026 | Authentication & Account Setup | 11 | 3 |
-| 2 | 6–19 Dec 2026 | Clinic & Doctor Management | 0 | 15 |
-| 3 | 20 Dec 2026 – 2 Jan 2027 | Doctor Search & Booking | 11 | 3 |
-| 4 | 3–16 Jan 2027 | Booking & Queue Management | 21 | 8 |
-| 5 | 17–30 Jan 2027 | Advanced Features & Reports | 11 | 5 |
-| 6 | 31 Jan – 13 Feb 2027 | Final Integration & Release | — | — |
-| **Total** | | | **54** | **34** |
+| 1 | 29 Nov – 12 Dec 2026 | Authentication & Account Setup (all roles) | 11 | 6 |
+| 2 | 13–26 Dec 2026 | Clinic & Doctor Management | 0 | 20 |
+| 3 | 27 Dec 2026 – 9 Jan 2027 | Doctor Search & Booking | 11 | 3 |
+| 4 | 10–23 Jan 2027 | Booking & Queue Management | 21 | 8 |
+| 5 | 24 Jan – 6 Feb 2027 | Advanced Features & Reports | 11 | 10 |
+| 6 | 7–20 Feb 2027 | Final Integration & Release | — | — |
+| **Total** | | | **54** | **47** |
 
-Testing takes place during every sprint. Sprint 6 focuses on final integration, regression testing, bug fixes, documentation and release preparation; no new user stories are assigned to it.
+Each sprint lasts two weeks. Testing takes place during every sprint. Sprint 6 focuses on final integration, regression testing, bug fixes, documentation and release preparation; no new user stories are assigned to it.
 
 ## GitHub Issues
 

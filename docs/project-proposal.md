@@ -11,7 +11,7 @@ Patients may need to call or visit several private clinics to learn consultation
 ## 3. Target Users
 
 **Primary User Type 1:** Patients
-- Description: People who want to book appointments at clinics and medical centers or inquire about doctors, medical services, and available appointments.
+- Description: People seeking paid private medical consultations.
 - Goals: Find a doctor, compare fees, book a suitable appointment, and receive updates.
 - Pain Points: Repeated calls, unclear availability, and long waiting times.
 
@@ -50,6 +50,8 @@ Patients may need to call or visit several private clinics to learn consultation
 1. **Estimated Waiting Time** - Show an estimated waiting time if reliable scheduling data is available.
 2. **Booking Reports** - Show simple daily booking and cancellation statistics.
 3. **Map Directions** - Open the clinic location in a map application.
+
+4. **Platform Admin Dashboard (Should-Have)** - Display aggregate statistics on clinics, doctors, patients and appointments, without exposing personal or medical information.
 
 These features will be implemented if time permits.
 
@@ -102,15 +104,15 @@ Web repository: https://github.com/Mawidi-App/Mawidi-Web
 
 ## 8. Project Timeline
 
-**Sprint 1 (Week 3-4):** Set up both repositories, shared project board, wireframes, data model, authentication and roles; test sign-in.
+**Sprint 1 (Week 3-4):** Set up both repositories, shared project board, wireframes, data model, authentication and roles for patients, clinic managers and platform administrators; test sign-in.
 
-**Sprint 2 (Week 5-6):** Build clinic and basic admin dashboards, doctor profiles, specialties, fees and working hours; test permissions.
+**Sprint 2 (Week 5-6):** Build clinic and basic admin dashboards, including clinic account and access management, doctor profiles, specialties, fees and working hours; test permissions.
 
 **Sprint 3 (Week 7-8):** Build patient search, availability, booking requests and conflict prevention; test simultaneous bookings.
 
 **Sprint 4 (Week 9-10):** Build confirmation, cancellation, rescheduling, queue status, delay alerts and reminders; test status transitions.
 
-**Sprint 5 (Week 11-12):** Integrate and test workflows; add optional waiting estimates, reports or maps if time permits.
+**Sprint 5 (Week 11-12):** Integrate and test workflows; add platform-wide administrative statistics (Should-Have) and optional waiting estimates, reports or maps if time permits.
 
 **Sprint 6 (Week 13-14):** Final regression and security testing, bug fixes, documentation, demo and presentation.
 
@@ -180,7 +182,7 @@ Note: All members contribute to all areas; these are primary focuses. Both membe
 ---
 
 **Approved by Team:** Code for Hope
-- Israa Hamdi Lubbad - 26-11-2026
-- Sondos Mazen Fatooh - 26-11-2026
+- Israa Hamdi Lubbad - 25-11-2026
+- Sondos Mazen Fatooh - 25-11-2026
 
 **Instructor Approval:** ________________ Date: _______
