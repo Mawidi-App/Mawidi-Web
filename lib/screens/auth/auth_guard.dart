@@ -6,6 +6,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../models/user_model.dart';
 import '../../utils/app_colors.dart';
 import '../admin/admin_dashboard.dart';
+import '../clinic/clinic_dashboard.dart';
 import 'login_screen.dart';
 
 class AuthGuard extends StatelessWidget {
@@ -59,9 +60,19 @@ class AuthGuard extends StatelessWidget {
               data,
             );
 
-            if (userModel.isActive &&
-                userModel.isAdmin) {
+            // Check account status and permissions
+            if (!userModel.canAccessWeb) {
+              return _accessDenied();
+            }
+
+            // Platform Admin
+            if (userModel.isAdmin) {
               return const AdminDashboard();
+            }
+
+            // Clinic Manager
+            if (userModel.isClinicAdmin) {
+              return ClinicDashboard(user: userModel);
             }
 
             return _accessDenied();

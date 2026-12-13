@@ -24,4 +24,8 @@ class UserModel {
   }
 
   bool get isAdmin => role == 'platform_admin';
+
+  bool get isClinicAdmin => role == 'clinic_admin';
+
+  bool get canAccessWeb => isActive && (isAdmin || isClinicAdmin);
 }

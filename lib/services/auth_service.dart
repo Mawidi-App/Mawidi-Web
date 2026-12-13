@@ -3,7 +3,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/user_model.dart';
 
 class AuthService {
-
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
 
@@ -12,7 +11,6 @@ class AuthService {
     FirebaseFirestore? firestore,
   })  : _auth = auth ?? FirebaseAuth.instance,
         _firestore = firestore ?? FirebaseFirestore.instance;
-
 
   // تسجيل الدخول
   Future<UserModel> login(
@@ -46,7 +44,7 @@ class AuthService {
         throw Exception('Account is inactive');
       }
 
-      if (!user.isAdmin) {
+      if (!user.canAccessWeb) {
         throw Exception('Access denied');
       }
 

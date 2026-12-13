@@ -44,4 +44,26 @@ void main() {
     // Assert
     expect(find.text('Enter a valid email'), findsOneWidget);
   });
+
+  testWidgets('Password is hidden by default', (tester) async {
+    // Arrange
+    final service = AuthService(
+      auth: MockFirebaseAuth(),
+      firestore: FakeFirebaseFirestore(),
+    );
+
+    // Act
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LoginScreen(authService: service),
+      ),
+    );
+
+    final passwordField = tester.widget<EditableText>(
+      find.byType(EditableText).last,
+    );
+
+    // Assert
+    expect(passwordField.obscureText, true);
+  });
 }
