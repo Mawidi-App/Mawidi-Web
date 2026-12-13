@@ -92,4 +92,103 @@ void main() {
       expect(user.isAdmin, false);
     });
   });
+
+  test('Should identify clinic manager correctly', () {
+    // Arrange
+    final data = {
+      'role': 'clinic_admin',
+      'isActive': true,
+    };
+
+    // Act
+    final user = UserModel.fromMap('clinic123', data);
+
+    // Assert
+    expect(user.isClinicAdmin, true);
+  });
+
+  test('Should allow active clinic manager to access web', () {
+    // Arrange
+    final data = {
+      'role': 'clinic_admin',
+      'isActive': true,
+    };
+
+    // Act
+    final user = UserModel.fromMap('clinic123', data);
+
+    // Assert
+    expect(user.canAccessWeb, true);
+  });
+
+  test('Should allow active platform admin to access web', () {
+    // Arrange
+    final data = {
+      'role': 'platform_admin',
+      'isActive': true,
+    };
+
+    // Act
+    final user = UserModel.fromMap('admin123', data);
+
+    // Assert
+    expect(user.canAccessWeb, true);
+  });
+
+  test('Should deny inactive clinic manager web access', () {
+    // Arrange
+    final data = {
+      'role': 'clinic_admin',
+      'isActive': false,
+    };
+
+    // Act
+    final user = UserModel.fromMap('clinic123', data);
+
+    // Assert
+    expect(user.canAccessWeb, false);
+  });
+
+  test('Should deny inactive platform admin web access', () {
+    // Arrange
+    final data = {
+      'role': 'platform_admin',
+      'isActive': false,
+    };
+
+    // Act
+    final user = UserModel.fromMap('admin123', data);
+
+    // Assert
+    expect(user.canAccessWeb, false);
+  });
+
+  test('Should deny patient web access', () {
+    // Arrange
+    final data = {
+      'role': 'patient',
+      'isActive': true,
+    };
+
+    // Act
+    final user = UserModel.fromMap('patient123', data);
+
+    // Assert
+    expect(user.isClinicAdmin, false);
+    expect(user.canAccessWeb, false);
+  });
+
+  test('Should deny web access for unknown role', () {
+    // Arrange
+    final data = {
+      'role': 'unknown',
+      'isActive': true,
+    };
+
+    // Act
+    final user = UserModel.fromMap('user123', data);
+
+    // Assert
+    expect(user.canAccessWeb, false);
+  });
 }
