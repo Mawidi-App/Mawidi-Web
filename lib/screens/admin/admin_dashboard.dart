@@ -1,12 +1,50 @@
-
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../utils/app_colors.dart';
 import '../../services/auth_service.dart';
+import 'manage_clinics_screen.dart';
 
 class AdminDashboard extends StatelessWidget {
   const AdminDashboard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final isWide = MediaQuery.sizeOf(context).width >= 850;
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+
+      appBar: AppBar(
+        title: const Text(
+          'Dashboard',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        backgroundColor: AppColors.white,
+        elevation: 0,
+        actions: const [
+          CircleAvatar(
+            backgroundColor: AppColors.secondary,
+            child: Icon(Icons.person_outline, color: AppColors.primaryDark),
+          ),
+          SizedBox(width: 20),
+        ],
+      ),
+
+      drawer: !isWide ? Drawer(child: _buildSidebar(context)) : null,
+
+      body: Row(
+        children: [
+          if (isWide) _buildSidebar(context),
+
+          Expanded(child: _buildContent()),
+        ],
+      ),
+    );
+  }
 
   // Logout
   Future<void> _logout(BuildContext context) async {
@@ -15,13 +53,11 @@ class AdminDashboard extends StatelessWidget {
     } catch (e) {
       if (!context.mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Unable to sign out.'),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Unable to sign out.')));
     }
   }
+
   // Sidebar item
   Widget _menuItem({
     required IconData icon,
@@ -30,27 +66,14 @@ class AdminDashboard extends StatelessWidget {
     bool selected = false,
   }) {
     return Container(
-      margin: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 5,
-      ),
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       decoration: BoxDecoration(
-        color: selected
-            ? AppColors.primary
-            : Colors.transparent,
+        color: selected ? AppColors.primary : Colors.transparent,
         borderRadius: BorderRadius.circular(10),
       ),
       child: ListTile(
-        leading: Icon(
-          icon,
-          color: AppColors.white,
-        ),
-        title: Text(
-          title,
-          style: const TextStyle(
-            color: AppColors.white,
-          ),
-        ),
+        leading: Icon(icon, color: AppColors.white),
+        title: Text(title, style: const TextStyle(color: AppColors.white)),
         onTap: onTap,
       ),
     );
@@ -119,9 +142,7 @@ class AdminDashboard extends StatelessWidget {
           _menuItem(
             icon: Icons.local_hospital_outlined,
             title: 'Clinics',
-            onTap: () {
-              _showComingSoon(context, 'Clinic Management');
-            },
+            onTap: () => _openManageClinics(context),
           ),
 
           _menuItem(
@@ -134,11 +155,7 @@ class AdminDashboard extends StatelessWidget {
 
           const Spacer(),
 
-          const Divider(
-            color: AppColors.secondary,
-            indent: 20,
-            endIndent: 20,
-          ),
+          const Divider(color: AppColors.secondary, indent: 20, endIndent: 20),
 
           _menuItem(
             icon: Icons.logout,
@@ -152,21 +169,14 @@ class AdminDashboard extends StatelessWidget {
     );
   }
 
-  void _showComingSoon(
-      BuildContext context,
-      String feature,
-      ) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$feature - Coming soon'),
-      ),
-    );
+  void _showComingSoon(BuildContext context, String feature) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('$feature - Coming soon')));
   }
 
   // Dashboard content
   Widget _buildContent() {
-    final email =
-        FirebaseAuth.instance.currentUser?.email ?? '';
+    final email = FirebaseAuth.instance.currentUser?.email ?? '';
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(30),
@@ -186,10 +196,7 @@ class AdminDashboard extends StatelessWidget {
 
           const Text(
             'Welcome to your Mawidi administration dashboard.',
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 16,
-            ),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 16),
           ),
 
           const SizedBox(height: 30),
@@ -200,9 +207,7 @@ class AdminDashboard extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.white,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: AppColors.border,
-              ),
+              border: Border.all(color: AppColors.border),
             ),
             child: Column(
               children: [
@@ -255,51 +260,10 @@ class AdminDashboard extends StatelessWidget {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final isWide =
-        MediaQuery.sizeOf(context).width >= 850;
-
-    return Scaffold(
-      backgroundColor: AppColors.background,
-
-      appBar: AppBar(
-        title: const Text(
-          'Dashboard',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        backgroundColor: AppColors.white,
-        elevation: 0,
-        actions: const [
-          CircleAvatar(
-            backgroundColor: AppColors.secondary,
-            child: Icon(
-              Icons.person_outline,
-              color: AppColors.primaryDark,
-            ),
-          ),
-          SizedBox(width: 20),
-        ],
-      ),
-
-      drawer: !isWide
-          ? Drawer(
-        child: _buildSidebar(context),
-      )
-          : null,
-
-      body: Row(
-        children: [
-          if (isWide) _buildSidebar(context),
-
-          Expanded(
-            child: _buildContent(),
-          ),
-        ],
-      ),
+  void _openManageClinics(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const ManageClinicsScreen()),
     );
   }
 }

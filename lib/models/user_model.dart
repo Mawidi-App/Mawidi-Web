@@ -11,10 +11,7 @@ class UserModel {
     required this.isActive,
   });
 
-  factory UserModel.fromMap(
-      String uid,
-      Map<String, dynamic> data,
-      ) {
+  factory UserModel.fromMap(String uid, Map<String, dynamic> data) {
     return UserModel(
       uid: uid,
       email: data['email'] as String? ?? '',

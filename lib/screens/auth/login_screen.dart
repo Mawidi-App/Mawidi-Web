@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -8,10 +7,7 @@ import '../../utils/app_colors.dart';
 class LoginScreen extends StatefulWidget {
   final AuthService? authService;
 
-  const LoginScreen({
-    super.key,
-    this.authService,
-  });
+  const LoginScreen({super.key, this.authService});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -23,8 +19,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
-  late final AuthService _authService =
-      widget.authService ?? AuthService();
+  late final AuthService _authService = widget.authService ?? AuthService();
 
   bool _obscurePassword = true;
   bool _isLoading = false;
@@ -43,13 +38,9 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     try {
-      await _authService.login(
-        _emailController.text,
-        _passwordController.text,
-      );
+      await _authService.login(_emailController.text, _passwordController.text);
 
       if (!mounted) return;
-
     } on FirebaseAuthException {
       if (!mounted) return;
 
@@ -88,10 +79,7 @@ class _LoginScreenState extends State<LoginScreen> {
         color: AppColors.white,
         borderRadius: BorderRadius.circular(24),
       ),
-      child: Image.asset(
-        'assets/images/logo.png',
-        fit: BoxFit.contain,
-      ),
+      child: Image.asset('assets/images/logo.png', fit: BoxFit.contain),
     );
   }
 
@@ -149,10 +137,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                   const Text(
                     'Your Health, On Time.',
-                    style: TextStyle(
-                      fontSize: 20,
-                      color: AppColors.secondary,
-                    ),
+                    style: TextStyle(fontSize: 20, color: AppColors.secondary),
                   ),
 
                   const SizedBox(height: 20),
@@ -160,10 +145,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   const Text(
                     'Healthcare Management Platform',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: AppColors.white,
-                    ),
+                    style: TextStyle(fontSize: 16, color: AppColors.white),
                   ),
                 ],
               ),
@@ -182,33 +164,20 @@ class _LoginScreenState extends State<LoginScreen> {
   }) {
     return InputDecoration(
       hintText: hint,
-      prefixIcon: Icon(
-        icon,
-        color: AppColors.textSecondary,
-      ),
+      prefixIcon: Icon(icon, color: AppColors.textSecondary),
       suffixIcon: suffixIcon,
       filled: true,
       fillColor: AppColors.background,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 18,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(
-          color: AppColors.border,
-        ),
+        borderSide: const BorderSide(color: AppColors.border),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(
-          color: AppColors.primary,
-          width: 2,
-        ),
+        borderSide: const BorderSide(color: AppColors.primary, width: 2),
       ),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
     );
   }
 
@@ -218,17 +187,13 @@ class _LoginScreenState extends State<LoginScreen> {
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: 460,
-          ),
+          constraints: const BoxConstraints(maxWidth: 460),
           child: Container(
             padding: const EdgeInsets.all(32),
             decoration: BoxDecoration(
               color: AppColors.white,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: AppColors.border,
-              ),
+              border: Border.all(color: AppColors.border),
               boxShadow: const [
                 BoxShadow(
                   color: Color(0x08000000),
@@ -240,8 +205,7 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Form(
               key: _formKey,
               child: Column(
-                crossAxisAlignment:
-                CrossAxisAlignment.stretch,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // Logo for small screens
                   if (!isWide) ...[
@@ -259,8 +223,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: AppColors.secondary,
-                        borderRadius:
-                        BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(20),
                       ),
                       child: const Text(
                         'Mawidi Portal',
@@ -317,14 +280,12 @@ class _LoginScreenState extends State<LoginScreen> {
                       icon: Icons.email_outlined,
                     ),
                     validator: (value) {
-                      if (value == null ||
-                          value.trim().isEmpty) {
+                      if (value == null || value.trim().isEmpty) {
                         return 'Please enter your email';
                       }
 
-                      if (!RegExp(
-                        r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-                      ).hasMatch(value.trim())) {
+                      if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                          .hasMatch(value.trim())) {
                         return 'Enter a valid email';
                       }
 
@@ -361,8 +322,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         onPressed: () {
                           setState(() {
-                            _obscurePassword =
-                            !_obscurePassword;
+                            _obscurePassword = !_obscurePassword;
                           });
                         },
                       ),
@@ -408,27 +368,25 @@ class _LoginScreenState extends State<LoginScreen> {
                         foregroundColor: AppColors.white,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
-                          borderRadius:
-                          BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(12),
                         ),
                       ),
                       child: _isLoading
                           ? const SizedBox(
-                        width: 23,
-                        height: 23,
-                        child:
-                        CircularProgressIndicator(
-                          color: AppColors.white,
-                          strokeWidth: 2,
-                        ),
-                      )
+                              width: 23,
+                              height: 23,
+                              child: CircularProgressIndicator(
+                                color: AppColors.white,
+                                strokeWidth: 2,
+                              ),
+                            )
                           : const Text(
-                        'Sign In',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                              'Sign In',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                     ),
                   ),
 
@@ -459,16 +417,9 @@ class _LoginScreenState extends State<LoginScreen> {
       backgroundColor: AppColors.background,
       body: Row(
         children: [
-          if (isWide)
-            Expanded(
-              flex: 5,
-              child: _buildBranding(),
-            ),
+          if (isWide) Expanded(flex: 5, child: _buildBranding()),
 
-          Expanded(
-            flex: 6,
-            child: _buildLoginForm(isWide),
-          ),
+          Expanded(flex: 6, child: _buildLoginForm(isWide)),
         ],
       ),
     );
