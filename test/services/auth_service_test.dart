@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -17,18 +16,12 @@ void main() {
 
     setUp(() {
       auth = MockFirebaseAuth(
-        mockUser: MockUser(
-          uid: uid,
-          email: email,
-        ),
+        mockUser: MockUser(uid: uid, email: email),
       );
 
       firestore = FakeFirebaseFirestore();
 
-      service = AuthService(
-        auth: auth,
-        firestore: firestore,
-      );
+      service = AuthService(auth: auth, firestore: firestore);
     });
 
     test('Active clinic manager login successfully', () async {
@@ -78,7 +71,7 @@ void main() {
         service.login(email, password),
         throwsA(
           isA<Exception>().having(
-                (e) => e.toString(),
+            (e) => e.toString(),
             'message',
             contains('Account is inactive'),
           ),
@@ -101,7 +94,7 @@ void main() {
         service.login(email, password),
         throwsA(
           isA<Exception>().having(
-                (e) => e.toString(),
+            (e) => e.toString(),
             'message',
             contains('Access denied'),
           ),
@@ -120,7 +113,7 @@ void main() {
         service.login(email, password),
         throwsA(
           isA<Exception>().having(
-                (e) => e.toString(),
+            (e) => e.toString(),
             'message',
             contains('User data not found'),
           ),
@@ -134,10 +127,7 @@ void main() {
       // Arrange
       final signedInAuth = MockFirebaseAuth(
         signedIn: true,
-        mockUser: MockUser(
-          uid: uid,
-          email: email,
-        ),
+        mockUser: MockUser(uid: uid, email: email),
       );
 
       final logoutService = AuthService(

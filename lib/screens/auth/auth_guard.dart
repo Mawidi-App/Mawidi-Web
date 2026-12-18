@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -17,8 +16,7 @@ class AuthGuard extends StatelessWidget {
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, authSnapshot) {
-        if (authSnapshot.connectionState ==
-            ConnectionState.waiting) {
+        if (authSnapshot.connectionState == ConnectionState.waiting) {
           return _loading();
         }
 
@@ -32,8 +30,7 @@ class AuthGuard extends StatelessWidget {
           return const LoginScreen();
         }
 
-        return StreamBuilder<
-            DocumentSnapshot<Map<String, dynamic>>>(
+        return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
           key: ValueKey(user.uid),
           stream: FirebaseFirestore.instance
               .collection('users')
@@ -44,8 +41,7 @@ class AuthGuard extends StatelessWidget {
               return _accessDenied();
             }
 
-            if (snapshot.connectionState ==
-                ConnectionState.waiting) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
               return _loading();
             }
 
@@ -55,12 +51,20 @@ class AuthGuard extends StatelessWidget {
               return _accessDenied();
             }
 
-            final userModel = UserModel.fromMap(
-              user.uid,
-              data,
-            );
+            final userModel = UserModel.fromMap(user.uid, data);
 
-            // Check account status and permissions
+            // Check account status
+            if (!userModel.isActive) {
+              WidgetsBinding.instance.addPostFrameCallback((_) async {
+                if (FirebaseAuth.instance.currentUser?.uid == user.uid) {
+                  await FirebaseAuth.instance.signOut();
+                }
+              });
+
+              return _accessDenied();
+            }
+
+            // Check account permissions
             if (!userModel.canAccessWeb) {
               return _accessDenied();
             }
@@ -85,11 +89,7 @@ class AuthGuard extends StatelessWidget {
   Widget _loading() {
     return const Scaffold(
       backgroundColor: AppColors.background,
-      body: Center(
-        child: CircularProgressIndicator(
-          color: AppColors.primary,
-        ),
-      ),
+      body: Center(child: CircularProgressIndicator(color: AppColors.primary)),
     );
   }
 
@@ -99,18 +99,11 @@ class AuthGuard extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.lock_outline,
-              size: 65,
-              color: AppColors.error,
-            ),
+            const Icon(Icons.lock_outline, size: 65, color: AppColors.error),
             const SizedBox(height: 20),
             const Text(
               'Access Denied',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 20),
             ElevatedButton(

@@ -1,15 +1,13 @@
-
 import 'package:flutter/material.dart';
+
 import '../../models/user_model.dart';
 import '../../services/auth_service.dart';
+import 'change_password_dialog.dart';
 
 class ClinicDashboard extends StatelessWidget {
   final UserModel user;
 
-  const ClinicDashboard({
-    super.key,
-    required this.user,
-  });
+  const ClinicDashboard({super.key, required this.user});
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +24,17 @@ class ClinicDashboard extends StatelessWidget {
               await AuthService().logout();
             },
           ),
+          IconButton(
+            tooltip: 'Change Password',
+            icon: const Icon(Icons.lock_reset),
+            onPressed: () {
+              showDialog(
+                context: context,
+                barrierDismissible: false,
+                builder: (context) => const ChangePasswordDialog(),
+              );
+            },
+          ),
         ],
       ),
       body: Center(
@@ -40,16 +49,10 @@ class ClinicDashboard extends StatelessWidget {
             const SizedBox(height: 20),
             const Text(
               'Welcome, Clinic Manager!',
-              style: TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
-            Text(
-              user.email,
-              style: const TextStyle(fontSize: 16),
-            ),
+            Text(user.email, style: const TextStyle(fontSize: 16)),
           ],
         ),
       ),

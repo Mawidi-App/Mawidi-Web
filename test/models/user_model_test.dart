@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mawidi_web/models/user_model.dart';
 
@@ -24,10 +23,7 @@ void main() {
 
     test('Should identify platform admin correctly', () {
       // Arrange
-      final data = {
-        'role': 'platform_admin',
-        'isActive': true,
-      };
+      final data = {'role': 'platform_admin', 'isActive': true};
 
       // Act
       final user = UserModel.fromMap('admin123', data);
@@ -38,10 +34,7 @@ void main() {
 
     test('Should reject patient as platform admin', () {
       // Arrange
-      final data = {
-        'role': 'patient',
-        'isActive': true,
-      };
+      final data = {'role': 'patient', 'isActive': true};
 
       // Act
       final user = UserModel.fromMap('patient123', data);
@@ -52,10 +45,7 @@ void main() {
 
     test('Should reject clinic manager as platform admin', () {
       // Arrange
-      final data = {
-        'role': 'clinic_admin',
-        'isActive': true,
-      };
+      final data = {'role': 'clinic_admin', 'isActive': true};
 
       // Act
       final user = UserModel.fromMap('clinic123', data);
@@ -66,10 +56,7 @@ void main() {
 
     test('Should identify inactive account', () {
       // Arrange
-      final data = {
-        'role': 'platform_admin',
-        'isActive': false,
-      };
+      final data = {'role': 'platform_admin', 'isActive': false};
 
       // Act
       final user = UserModel.fromMap('admin123', data);
@@ -95,10 +82,7 @@ void main() {
 
   test('Should identify clinic manager correctly', () {
     // Arrange
-    final data = {
-      'role': 'clinic_admin',
-      'isActive': true,
-    };
+    final data = {'role': 'clinic_admin', 'isActive': true};
 
     // Act
     final user = UserModel.fromMap('clinic123', data);
@@ -109,10 +93,7 @@ void main() {
 
   test('Should allow active clinic manager to access web', () {
     // Arrange
-    final data = {
-      'role': 'clinic_admin',
-      'isActive': true,
-    };
+    final data = {'role': 'clinic_admin', 'isActive': true};
 
     // Act
     final user = UserModel.fromMap('clinic123', data);
@@ -123,10 +104,7 @@ void main() {
 
   test('Should allow active platform admin to access web', () {
     // Arrange
-    final data = {
-      'role': 'platform_admin',
-      'isActive': true,
-    };
+    final data = {'role': 'platform_admin', 'isActive': true};
 
     // Act
     final user = UserModel.fromMap('admin123', data);
@@ -137,10 +115,7 @@ void main() {
 
   test('Should deny inactive clinic manager web access', () {
     // Arrange
-    final data = {
-      'role': 'clinic_admin',
-      'isActive': false,
-    };
+    final data = {'role': 'clinic_admin', 'isActive': false};
 
     // Act
     final user = UserModel.fromMap('clinic123', data);
@@ -151,10 +126,7 @@ void main() {
 
   test('Should deny inactive platform admin web access', () {
     // Arrange
-    final data = {
-      'role': 'platform_admin',
-      'isActive': false,
-    };
+    final data = {'role': 'platform_admin', 'isActive': false};
 
     // Act
     final user = UserModel.fromMap('admin123', data);
@@ -165,10 +137,7 @@ void main() {
 
   test('Should deny patient web access', () {
     // Arrange
-    final data = {
-      'role': 'patient',
-      'isActive': true,
-    };
+    final data = {'role': 'patient', 'isActive': true};
 
     // Act
     final user = UserModel.fromMap('patient123', data);
@@ -180,10 +149,7 @@ void main() {
 
   test('Should deny web access for unknown role', () {
     // Arrange
-    final data = {
-      'role': 'unknown',
-      'isActive': true,
-    };
+    final data = {'role': 'unknown', 'isActive': true};
 
     // Act
     final user = UserModel.fromMap('user123', data);
