@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/user_model.dart';
 import '../../services/auth_service.dart';
 import 'change_password_dialog.dart';
+import 'clinic_profile_screen.dart';
 
 class ClinicDashboard extends StatelessWidget {
   final UserModel user;
@@ -49,10 +50,35 @@ class ClinicDashboard extends StatelessWidget {
             const SizedBox(height: 20),
             const Text(
               'Welcome, Clinic Manager!',
-              style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 10),
             Text(user.email, style: const TextStyle(fontSize: 16)),
+            const SizedBox(height: 30),
+
+            ElevatedButton.icon(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => ClinicProfileScreen(user: user),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.edit),
+              label: const Text('Manage Clinic Profile'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF0D9488),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 16,
+                ),
+              ),
+            ),
           ],
         ),
       ),
