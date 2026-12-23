@@ -4,6 +4,7 @@ import '../../models/user_model.dart';
 import '../../services/auth_service.dart';
 import 'change_password_dialog.dart';
 import 'clinic_profile_screen.dart';
+import 'manage_doctors_screen.dart';
 
 class ClinicDashboard extends StatelessWidget {
   final UserModel user;
@@ -70,6 +71,29 @@ class ClinicDashboard extends StatelessWidget {
               },
               icon: const Icon(Icons.edit),
               label: const Text('Manage Clinic Profile'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF0D9488),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 16,
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            ElevatedButton.icon(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => ManageDoctorsScreen(user: user),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.medical_services_outlined),
+              label: const Text('Manage Doctors'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF0D9488),
                 foregroundColor: Colors.white,
