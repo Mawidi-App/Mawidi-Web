@@ -6,6 +6,7 @@ import '../../models/user_model.dart';
 import '../../services/doctor_service.dart';
 import '../../utils/app_colors.dart';
 import 'doctor_form_dialog.dart';
+import 'manage_schedule_screen.dart';
 
 class ManageDoctorsScreen extends StatelessWidget {
   final UserModel user;
@@ -119,28 +120,39 @@ class ManageDoctorsScreen extends StatelessWidget {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Chip(
-              label: Text(doctor.isActive ? 'Active' : 'Inactive'),
-              backgroundColor: doctor.isActive
-                  ? Colors.green.shade100
-                  : Colors.red.shade100,
+            Tooltip(
+              message: doctor.isActive ? 'Tap to deactivate' : 'Tap to activate',
+              child: ActionChip(
+                label: Text(doctor.isActive ? 'Active' : 'Inactive'),
+                backgroundColor: doctor.isActive
+                    ? Colors.green.shade100
+                    : Colors.red.shade100,
+                onPressed: () => _confirmStatusChange(context, service, doctor),
+              ),
             ),
 
             const SizedBox(width: 12),
 
             IconButton(
+              tooltip: 'Manage Schedule',
+              icon: const Icon(
+                Icons.calendar_month_outlined,
+                color: AppColors.primary,
+              ),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ManageScheduleScreen(doctor: doctor),
+                ),
+              ),
+            ),
+
+            const SizedBox(width: 4),
+
+            IconButton(
               tooltip: 'Edit Doctor',
               icon: const Icon(Icons.edit_outlined, color: AppColors.primary),
               onPressed: () => _openDoctorForm(context, clinicId, doctor),
-            ),
-
-            IconButton(
-              tooltip: doctor.isActive ? 'Deactivate Doctor' : 'Activate Doctor',
-              icon: Icon(
-                doctor.isActive ? Icons.block : Icons.check_circle_outline,
-                color: doctor.isActive ? Colors.red : Colors.green,
-              ),
-              onPressed: () => _confirmStatusChange(context, service, doctor),
             ),
           ],
         ),
