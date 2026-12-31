@@ -52,6 +52,7 @@ class DoctorService {
     required String specialty,
     required double consultationFee,
     required String phone,
+    String? photoUrl,
   }) async {
     final doctorRef = _doctors.doc();
 
@@ -63,6 +64,7 @@ class DoctorService {
       consultationFee: consultationFee,
       phone: phone.trim(),
       isActive: true,
+      photoUrl: photoUrl,
     );
 
     await doctorRef.set(doctor.toMap());
@@ -77,6 +79,7 @@ class DoctorService {
       'specialty': doctor.specialty,
       'consultationFee': doctor.consultationFee,
       'phone': doctor.phone.trim(),
+      'photoUrl': doctor.photoUrl,
     });
   }
 

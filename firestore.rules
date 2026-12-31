@@ -1,0 +1,403 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Check platform admin permissions
+    function isAdmin() {
+      return request.auth != null
+        && exists(
+          /databases/$(database)/documents/users/$(request.auth.uid)
+        )
+        && get(
+          /databases/$(database)/documents/users/$(request.auth.uid)
+        ).data.role == 'platform_admin'
+        && get(
+          /databases/$(database)/documents/users/$(request.auth.uid)
+        ).data.isActive == true;
+    }
+
+    // Check if the current user manages this clinic
+    function isClinicManager(clinicId) {
+      return request.auth != null
+        && exists(
+          /databases/$(database)/documents/users/$(request.auth.uid)
+        )
+        && get(
+          /databases/$(database)/documents/users/$(request.auth.uid)
+        ).data.role == 'clinic_admin'
+        && get(
+          /databases/$(database)/documents/users/$(request.auth.uid)
+        ).data.isActive == true
+        && get(
+          /databases/$(database)/documents/users/$(request.auth.uid)
+        ).data.clinicId == clinicId
+        && resource.data.managerId == request.auth.uid
+        && resource.data.isActive == true;
+    }
+
+    // Validate clinic manager data
+    function validClinicManager(userId) {
+      let data = request.resource.data;
+
+      return data.keys().hasAll([
+          'email',
+          'role',
+          'isActive',
+          'clinicId'
+        ])
+        && data.keys().hasOnly([
+          'email',
+          'role',
+          'isActive',
+          'clinicId'
+        ])
+        && data.email is string
+        && data.email.size() > 0
+        && data.role == 'clinic_admin'
+        && data.isActive == true
+        && data.clinicId is string
+        && !exists(
+          /databases/$(database)/documents/clinics/$(data.clinicId)
+        )
+        && getAfter(
+          /databases/$(database)/documents/clinics/$(data.clinicId)
+        ).data.managerId == userId
+        && getAfter(
+          /databases/$(database)/documents/clinics/$(data.clinicId)
+        ).data.email == data.email;
+    }
+
+    // Validate clinic data
+    function validClinic(clinicId) {
+      let data = request.resource.data;
+
+      return data.keys().hasAll([
+          'name',
+          'email',
+          'phone',
+          'address',
+          'managerId',
+          'isActive'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'email',
+          'phone',
+          'address',
+          'managerId',
+          'isActive'
+        ])
+        && data.name is string
+        && data.name.size() > 0
+        && data.email is string
+        && data.email.size() > 0
+        && data.phone is string
+        && data.phone.size() > 0
+        && data.address is string
+        && data.address.size() > 0
+        && data.managerId is string
+        && data.isActive == true
+        && !exists(
+          /databases/$(database)/documents/users/$(data.managerId)
+        )
+        && getAfter(
+          /databases/$(database)/documents/users/$(data.managerId)
+        ).data.role == 'clinic_admin'
+        && getAfter(
+          /databases/$(database)/documents/users/$(data.managerId)
+        ).data.clinicId == clinicId
+        && getAfter(
+          /databases/$(database)/documents/users/$(data.managerId)
+        ).data.email == data.email
+        && getAfter(
+          /databases/$(database)/documents/users/$(data.managerId)
+        ).data.isActive == true;
+    }
+
+    // US04 - Get current user data
+    function currentUser() {
+      return get(
+        /databases/$(database)/documents/users/$(request.auth.uid)
+      ).data;
+    }
+
+    // US04 - Check if the current user manages this (active) clinic
+    function managesClinic(clinicId) {
+      return request.auth != null
+        && exists(
+          /databases/$(database)/documents/users/$(request.auth.uid)
+        )
+        && currentUser().role == 'clinic_admin'
+        && currentUser().isActive == true
+        && currentUser().clinicId == clinicId
+        && exists(
+          /databases/$(database)/documents/clinics/$(clinicId)
+        )
+        && get(
+          /databases/$(database)/documents/clinics/$(clinicId)
+        ).data.managerId == request.auth.uid
+        && get(
+          /databases/$(database)/documents/clinics/$(clinicId)
+        ).data.isActive == true;
+    }
+
+    // US04 - Validate doctor information fields
+    function validDoctorInfo(data) {
+      return data.name is string
+        && data.name.size() >= 3
+        && data.specialty is string
+        && data.specialty.size() > 0
+        && data.consultationFee is number
+        && data.consultationFee > 0
+        && data.consultationFee <= 10000
+        && data.phone is string
+        && data.phone.matches('^[+]?[0-9]{9,15}$')
+        && (!('photoUrl' in data) || data.photoUrl == null || data.photoUrl is string);
+    }
+
+    // US05 - Does the signed-in manager own the clinic this doctor belongs to?
+    function managesDoctor(doctorId, clinicId) {
+      return managesClinic(clinicId)
+        && exists(/databases/$(database)/documents/doctors/$(doctorId))
+        && get(/databases/$(database)/documents/doctors/$(doctorId)).data.clinicId == clinicId;
+    }
+
+    // US05 - Validate working hours fields
+    function validWorkingHours(data) {
+      return data.doctorId is string
+        && data.clinicId is string
+        && data.dayOfWeek is int
+        && data.dayOfWeek >= 0 && data.dayOfWeek <= 6
+        && data.isWorkingDay is bool
+        && data.startTime is string
+        && data.endTime is string
+        && (!data.isWorkingDay || data.startTime < data.endTime);
+    }
+
+    // US05 - Validate appointment slot fields
+    function validSlotInfo(data) {
+      return data.clinicId is string
+        && data.doctorId is string
+        && data.date is string
+        && data.startTime is string
+        && data.endTime is string
+        && data.startTime < data.endTime;
+    }
+
+    // Users collection
+    match /users/{userId} {
+
+      // Read own account data
+      allow read: if request.auth != null
+                  && request.auth.uid == userId;
+
+      // Patient registration
+      allow create: if request.auth != null
+                    && request.auth.uid == userId
+                    && request.resource.data.keys().hasAll([
+                      'name',
+                      'email',
+                      'phone',
+                      'role',
+                      'isActive'
+                    ])
+                    && request.resource.data.keys().hasOnly([
+                      'name',
+                      'email',
+                      'phone',
+                      'role',
+                      'isActive'
+                    ])
+                    && request.resource.data.role == 'patient'
+                    && request.resource.data.isActive == true
+                    && request.resource.data.name is string
+                    && request.resource.data.phone is string
+                    && request.resource.data.email is string
+                    && request.resource.data.email
+                       == request.auth.token.email;
+
+      // Platform admin creates clinic manager
+      allow create: if isAdmin()
+                    && validClinicManager(userId);
+
+      // Platform admin updates clinic manager status
+      allow update: if isAdmin()
+        && resource.data.role == 'clinic_admin'
+        && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly(['isActive'])
+        && request.resource.data.isActive is bool
+        && getAfter(
+          /databases/$(database)/documents/clinics/$(resource.data.clinicId)
+        ).data.managerId == userId
+        && getAfter(
+          /databases/$(database)/documents/clinics/$(resource.data.clinicId)
+        ).data.isActive == request.resource.data.isActive;
+
+      // Prevent user deletion
+      allow delete: if false;
+    }
+
+    // Clinics collection
+    match /clinics/{clinicId} {
+
+      // Platform admin and clinic manager can read clinics
+      allow read: if isAdmin() || isClinicManager(clinicId);
+
+      // Platform admin can create clinics
+      allow create: if isAdmin()
+                    && validClinic(clinicId);
+
+      // Platform admin can update clinic information
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly([
+              'name',
+              'phone',
+              'address'
+            ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() > 0
+        && request.resource.data.address is string
+        && request.resource.data.address.size() > 0;
+
+      // Platform admin can activate or deactivate clinic
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly(['isActive'])
+        && request.resource.data.isActive is bool
+        && getAfter(
+          /databases/$(database)/documents/users/$(resource.data.managerId)
+        ).data.role == 'clinic_admin'
+        && getAfter(
+          /databases/$(database)/documents/users/$(resource.data.managerId)
+        ).data.clinicId == clinicId
+        && getAfter(
+          /databases/$(database)/documents/users/$(resource.data.managerId)
+        ).data.isActive == request.resource.data.isActive;
+
+      // US03 - Clinic manager updates own clinic profile
+      allow update: if isClinicManager(clinicId)
+        && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly([
+              'name',
+              'phone',
+              'address'
+            ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() > 0
+        && request.resource.data.address is string
+        && request.resource.data.address.size() > 0;
+
+      // Prevent clinic deletion
+      allow delete: if false;
+    }
+
+    // US04 - Doctors collection
+    match /doctors/{doctorId} {
+
+      // Clinic manager reads own clinic doctors,
+      // admin reads all, signed-in users read active doctors only
+      allow read: if managesClinic(resource.data.clinicId)
+                  || isAdmin()
+                  || (request.auth != null
+                      && resource.data.isActive == true);
+
+      // Clinic manager adds a doctor to own clinic
+      allow create: if managesClinic(request.resource.data.clinicId)
+        && request.resource.data.keys().hasAll([
+          'clinicId',
+          'name',
+          'specialty',
+          'consultationFee',
+          'phone',
+          'isActive'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'clinicId',
+          'name',
+          'specialty',
+          'consultationFee',
+          'phone',
+          'isActive',
+          'photoUrl'
+        ])
+        && request.resource.data.isActive == true
+        && validDoctorInfo(request.resource.data);
+
+      // Clinic manager updates doctor information
+      allow update: if managesClinic(resource.data.clinicId)
+        && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly([
+              'name',
+              'specialty',
+              'consultationFee',
+              'phone',
+              'photoUrl'
+            ])
+        && validDoctorInfo(request.resource.data);
+
+      // Clinic manager activates or deactivates doctor
+      allow update: if managesClinic(resource.data.clinicId)
+        && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly(['isActive'])
+        && request.resource.data.isActive is bool;
+
+      // Prevent doctor deletion (deactivate instead)
+      allow delete: if false;
+    }
+
+    // US05 - Working hours collection
+    match /working_hours/{hoursId} {
+      allow read: if managesClinic(resource.data.clinicId)
+                  || isAdmin()
+                  || request.auth != null;
+
+      allow create: if managesDoctor(request.resource.data.doctorId, request.resource.data.clinicId)
+        && request.resource.data.keys().hasOnly([
+          'doctorId', 'clinicId', 'dayOfWeek', 'isWorkingDay', 'startTime', 'endTime'
+        ])
+        && validWorkingHours(request.resource.data);
+
+      allow update: if managesDoctor(resource.data.doctorId, resource.data.clinicId)
+        && request.resource.data.doctorId == resource.data.doctorId
+        && request.resource.data.clinicId == resource.data.clinicId
+        && request.resource.data.dayOfWeek == resource.data.dayOfWeek
+        && validWorkingHours(request.resource.data);
+
+      allow delete: if false;
+    }
+
+    // US05 - Appointment slots collection
+    match /appointment_slots/{slotId} {
+      allow read: if request.auth != null;
+
+      allow create: if managesDoctor(request.resource.data.doctorId, request.resource.data.clinicId)
+        && request.resource.data.keys().hasAll([
+          'clinicId', 'doctorId', 'date', 'startTime', 'endTime', 'isAvailable', 'isBooked'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'clinicId', 'doctorId', 'date', 'startTime', 'endTime', 'isAvailable', 'isBooked'
+        ])
+        && request.resource.data.isAvailable == true
+        && request.resource.data.isBooked == false
+        && validSlotInfo(request.resource.data);
+
+      allow update: if managesDoctor(resource.data.doctorId, resource.data.clinicId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isAvailable'])
+        && request.resource.data.isAvailable is bool;
+
+      allow delete: if managesDoctor(resource.data.doctorId, resource.data.clinicId)
+        && resource.data.isBooked == false;
+    }
+
+    // Deny all other operations
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

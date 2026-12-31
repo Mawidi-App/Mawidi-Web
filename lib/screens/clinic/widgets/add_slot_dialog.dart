@@ -33,7 +33,7 @@ class _AddSlotDialogState extends State<AddSlotDialog> {
     return AlertDialog(
       backgroundColor: AppColors.white,
       title: const Text(
-        'Add Appointment Slot',
+        'إضافة موعد حجز',
         style: TextStyle(
           color: AppColors.textPrimary,
           fontWeight: FontWeight.bold,
@@ -50,7 +50,7 @@ class _AddSlotDialogState extends State<AddSlotDialog> {
                 child: _timeButton(_start, (t) => setState(() => _start = t)),
               ),
               const SizedBox(width: 12),
-              const Text('to'),
+              const Text('إلى'),
               const SizedBox(width: 12),
               Expanded(
                 child: _timeButton(_end, (t) => setState(() => _end = t)),
@@ -62,7 +62,7 @@ class _AddSlotDialogState extends State<AddSlotDialog> {
       actions: [
         TextButton(
           onPressed: _isSaving ? null : () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: const Text('إلغاء'),
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
@@ -79,7 +79,7 @@ class _AddSlotDialogState extends State<AddSlotDialog> {
                     color: Colors.white,
                   ),
                 )
-              : const Text('Add Slot'),
+              : const Text('إضافة موعد'),
         ),
       ],
     );
@@ -123,7 +123,7 @@ class _AddSlotDialogState extends State<AddSlotDialog> {
           ? e.message
           : e is ArgumentError
           ? e.message.toString()
-          : 'Failed to add slot';
+          : 'فشل إضافة الموعد';
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(message), backgroundColor: Colors.red),

@@ -55,8 +55,8 @@ void main() {
       await addClinic();
       await openScreen(tester);
 
-      expect(find.text('Clinic Profile'), findsOneWidget);
-      expect(find.text('Manage Clinic Information'), findsOneWidget);
+      expect(find.text('ملف العيادة'), findsOneWidget);
+      expect(find.text('إدارة معلومات العيادة'), findsOneWidget);
 
       final nameField =
       tester.widget<TextFormField>(find.byType(TextFormField).at(0));
@@ -78,12 +78,12 @@ void main() {
       await tester.enterText(find.byType(TextFormField).at(1), '');
       await tester.enterText(find.byType(TextFormField).at(2), '');
 
-      await tester.tap(find.text('Save Changes'));
+      await tester.tap(find.text('حفظ التغييرات'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Please enter clinic name.'), findsOneWidget);
-      expect(find.text('Please enter phone number.'), findsOneWidget);
-      expect(find.text('Please enter clinic address.'), findsOneWidget);
+      expect(find.text('يرجى إدخال اسم العيادة.'), findsOneWidget);
+      expect(find.text('يرجى إدخال رقم الهاتف.'), findsOneWidget);
+      expect(find.text('يرجى إدخال عنوان العيادة.'), findsOneWidget);
     });
 
     testWidgets('saves updated clinic information', (tester) async {
@@ -105,7 +105,7 @@ void main() {
         'Khan Younis',
       );
 
-      await tester.tap(find.text('Save Changes'));
+      await tester.tap(find.text('حفظ التغييرات'));
       await tester.pumpAndSettle();
 
       final updatedClinic =
@@ -121,7 +121,7 @@ void main() {
       expect(updatedClinic.data()!['isActive'], true);
 
       expect(
-        find.text('Clinic information updated successfully.'),
+        find.text('تم تحديث معلومات العيادة بنجاح.'),
         findsOneWidget,
       );
     });
@@ -145,7 +145,7 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      expect(find.text('Clinic ID was not found.'), findsOneWidget);
+      expect(find.text('لم يتم العثور على معرّف العيادة.'), findsOneWidget);
     });
   });
 }

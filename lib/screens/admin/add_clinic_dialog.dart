@@ -33,7 +33,7 @@ class _AddClinicDialogState extends State<AddClinicDialog> {
         backgroundColor: AppColors.white,
 
         title: const Text(
-          'Add New Clinic',
+          'إضافة عيادة جديدة',
           style: TextStyle(
             color: AppColors.textPrimary,
             fontWeight: FontWeight.bold,
@@ -50,7 +50,7 @@ class _AddClinicDialogState extends State<AddClinicDialog> {
                 children: [
                   _buildTextField(
                     controller: _nameController,
-                    label: 'Clinic Name',
+                    label: 'اسم العيادة',
                     icon: Icons.local_hospital_outlined,
                   ),
 
@@ -58,7 +58,7 @@ class _AddClinicDialogState extends State<AddClinicDialog> {
 
                   _buildTextField(
                     controller: _emailController,
-                    label: 'Manager Email',
+                    label: 'بريد المدير الإلكتروني',
                     icon: Icons.email_outlined,
                     keyboardType: TextInputType.emailAddress,
                   ),
@@ -67,7 +67,7 @@ class _AddClinicDialogState extends State<AddClinicDialog> {
 
                   _buildTextField(
                     controller: _phoneController,
-                    label: 'Phone Number',
+                    label: 'رقم الهاتف',
                     icon: Icons.phone_outlined,
                     keyboardType: TextInputType.phone,
                   ),
@@ -76,7 +76,7 @@ class _AddClinicDialogState extends State<AddClinicDialog> {
 
                   _buildTextField(
                     controller: _addressController,
-                    label: 'Clinic Address',
+                    label: 'عنوان العيادة',
                     icon: Icons.location_on_outlined,
                   ),
                 ],
@@ -88,7 +88,7 @@ class _AddClinicDialogState extends State<AddClinicDialog> {
         actions: [
           TextButton(
             onPressed: _isLoading ? null : () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: const Text('إلغاء'),
           ),
 
           ElevatedButton(
@@ -106,7 +106,7 @@ class _AddClinicDialogState extends State<AddClinicDialog> {
                       color: Colors.white,
                     ),
                   )
-                : const Text('Create Clinic'),
+                : const Text('إنشاء العيادة'),
           ),
         ],
       ),
@@ -131,12 +131,12 @@ class _AddClinicDialogState extends State<AddClinicDialog> {
       ),
       validator: (value) {
         if (value == null || value.trim().isEmpty) {
-          return '$label is required';
+          return 'حقل "$label" مطلوب';
         }
 
         if (keyboardType == TextInputType.emailAddress &&
             !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value.trim())) {
-          return 'Enter a valid email';
+          return 'أدخل بريداً إلكترونياً صحيحاً';
         }
 
         return null;
@@ -172,14 +172,14 @@ class _AddClinicDialogState extends State<AddClinicDialog> {
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
 
-      String message = 'Failed to create clinic account';
+      String message = 'فشل إنشاء حساب العيادة';
 
       if (e.code == 'email-already-in-use') {
-        message = 'This email is already registered';
+        message = 'هذا البريد الإلكتروني مسجّل بالفعل';
       } else if (e.code == 'invalid-email') {
-        message = 'Invalid email address';
+        message = 'بريد إلكتروني غير صالح';
       } else if (e.code == 'network-request-failed') {
-        message = 'Check your internet connection';
+        message = 'تحقق من اتصال الإنترنت';
       }
 
       _showError(message);
@@ -187,8 +187,8 @@ class _AddClinicDialogState extends State<AddClinicDialog> {
       if (!mounted) return;
 
       _showError(
-        'Clinic creation could not be confirmed. '
-        'Check the clinic list before retrying.',
+        'تعذر تأكيد إنشاء العيادة. '
+        'تحقق من قائمة العيادات قبل إعادة المحاولة.',
       );
     } finally {
       if (mounted) {
@@ -211,7 +211,7 @@ class _AddClinicDialogState extends State<AddClinicDialog> {
             backgroundColor: AppColors.white,
 
             title: const Text(
-              'Clinic Created Successfully',
+              'تم إنشاء العيادة بنجاح',
               style: TextStyle(
                 color: AppColors.primary,
                 fontWeight: FontWeight.bold,
@@ -226,7 +226,7 @@ class _AddClinicDialogState extends State<AddClinicDialog> {
 
                 const SizedBox(height: 20),
 
-                const Text('Manager Email'),
+                const Text('بريد المدير الإلكتروني'),
 
                 SelectableText(
                   email,
@@ -235,7 +235,7 @@ class _AddClinicDialogState extends State<AddClinicDialog> {
 
                 const SizedBox(height: 16),
 
-                const Text('Generated Password'),
+                const Text('كلمة المرور المُنشأة'),
 
                 SelectableText(
                   password,
@@ -248,8 +248,8 @@ class _AddClinicDialogState extends State<AddClinicDialog> {
                 const SizedBox(height: 20),
 
                 const Text(
-                  'Save these credentials securely. '
-                  'The password will not be shown again.',
+                  'احفظ هذه البيانات بأمان. '
+                  'لن تظهر كلمة المرور مرة أخرى.',
                   style: TextStyle(color: Colors.orange),
                 ),
               ],
@@ -263,7 +263,7 @@ class _AddClinicDialogState extends State<AddClinicDialog> {
                   );
                 },
                 icon: const Icon(Icons.copy),
-                label: const Text('Copy Credentials'),
+                label: const Text('نسخ البيانات'),
               ),
 
               ElevatedButton(
@@ -272,7 +272,7 @@ class _AddClinicDialogState extends State<AddClinicDialog> {
                   foregroundColor: Colors.white,
                 ),
                 onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('Done'),
+                child: const Text('تم'),
               ),
             ],
           ),

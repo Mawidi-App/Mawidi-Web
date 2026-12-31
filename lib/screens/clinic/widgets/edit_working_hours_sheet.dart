@@ -58,7 +58,7 @@ class _EditWorkingHoursSheetState extends State<EditWorkingHoursSheet> {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             activeThumbColor: AppColors.primary,
-            title: const Text('Working day'),
+            title: const Text('يوم عمل'),
             value: _isWorkingDay,
             onChanged: (value) => setState(() => _isWorkingDay = value),
           ),
@@ -70,7 +70,7 @@ class _EditWorkingHoursSheetState extends State<EditWorkingHoursSheet> {
                   child: _timeButton(_start, (t) => setState(() => _start = t)),
                 ),
                 const SizedBox(width: 12),
-                const Text('to'),
+                const Text('إلى'),
                 const SizedBox(width: 12),
                 Expanded(
                   child: _timeButton(_end, (t) => setState(() => _end = t)),
@@ -86,7 +86,7 @@ class _EditWorkingHoursSheetState extends State<EditWorkingHoursSheet> {
               padding: const EdgeInsets.all(14),
             ),
             onPressed: _save,
-            child: const Text('Save'),
+            child: const Text('حفظ'),
           ),
         ],
       ),
@@ -122,7 +122,7 @@ class _EditWorkingHoursSheetState extends State<EditWorkingHoursSheet> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Start time must be before end time'),
+          content: Text('يجب أن يكون وقت البداية قبل وقت النهاية'),
           backgroundColor: Colors.red,
         ),
       );

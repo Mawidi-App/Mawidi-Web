@@ -5,17 +5,20 @@ import '../../models/doctor_model.dart';
 import '../../models/user_model.dart';
 import '../../services/doctor_service.dart';
 import '../../utils/app_colors.dart';
+import '../../utils/specialty_icons.dart';
 import 'doctor_form_dialog.dart';
 import 'manage_schedule_screen.dart';
 
 class ManageDoctorsScreen extends StatelessWidget {
   final UserModel user;
   final DoctorService? doctorService;
+  final bool embedded;
 
   const ManageDoctorsScreen({
     super.key,
     required this.user,
     this.doctorService,
+    this.embedded = false,
   });
 
   @override
@@ -24,70 +27,96 @@ class ManageDoctorsScreen extends StatelessWidget {
     final clinicId = user.clinicId;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: embedded ? Colors.transparent : AppColors.background,
 
-      appBar: AppBar(
-        title: const Text('Manage Doctors'),
+      appBar: embedded
+          ? null
+          : AppBar(
+        title: const Text('إدارة الأطباء'),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
       ),
 
-      floatingActionButton: clinicId == null || clinicId.isEmpty
+      floatingActionButton: embedded || clinicId == null || clinicId.isEmpty
           ? null
           : FloatingActionButton.extended(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         onPressed: () => _openDoctorForm(context, clinicId),
         icon: const Icon(Icons.add),
-        label: const Text('Add Doctor'),
+        label: const Text('إضافة طبيب'),
       ),
 
       body: clinicId == null || clinicId.isEmpty
-          ? const Center(child: Text('Clinic ID was not found.'))
+          ? const Center(child: Text('لم يتم العثور على معرّف العيادة.'))
           : Padding(
         padding: const EdgeInsets.all(24),
-        child: StreamBuilder<List<DoctorModel>>(
-          stream: service.getDoctorsByClinic(clinicId),
-          builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              return const Center(child: Text('Failed to load doctors'));
-            }
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (embedded) ...[
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'إدارة الأطباء',
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                  ),
+                  ElevatedButton.icon(
+                    onPressed: () => _openDoctorForm(context, clinicId),
+                    icon: const Icon(Icons.add),
+                    label: const Text('إضافة طبيب'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+            ],
+            Expanded(
+              child: StreamBuilder<List<DoctorModel>>(
+                stream: service.getDoctorsByClinic(clinicId),
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    return const Center(child: Text('فشل تحميل الأطباء'));
+                  }
 
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
 
-            final doctors = snapshot.data ?? [];
+                  final doctors = snapshot.data ?? [];
 
-            if (doctors.isEmpty) {
-              return const Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.medical_services_outlined,
-                      size: 60,
-                      color: AppColors.textSecondary,
-                    ),
-                    SizedBox(height: 12),
-                    Text('No doctors found'),
-                  ],
-                ),
-              );
-            }
+                  if (doctors.isEmpty) {
+                    return const Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.medical_services_outlined,
+                            size: 60,
+                            color: AppColors.textSecondary,
+                          ),
+                          SizedBox(height: 12),
+                          Text('لا يوجد أطباء'),
+                        ],
+                      ),
+                    );
+                  }
 
-            return ListView.builder(
-              itemCount: doctors.length,
-              itemBuilder: (context, index) {
-                return _buildDoctorCard(
-                  context,
-                  service,
-                  clinicId,
-                  doctors[index],
-                );
-              },
-            );
-          },
+                  return ListView.builder(
+                    itemCount: doctors.length,
+                    itemBuilder: (context, index) {
+                      return _buildDoctorCard(
+                        context,
+                        service,
+                        clinicId,
+                        doctors[index],
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -105,10 +134,15 @@ class ManageDoctorsScreen extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
 
       child: ListTile(
-        leading: const CircleAvatar(
+        leading: CircleAvatar(
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
-          child: Icon(Icons.person),
+          backgroundImage: doctor.photoUrl != null && doctor.photoUrl!.isNotEmpty
+              ? NetworkImage(doctor.photoUrl!)
+              : null,
+          child: doctor.photoUrl == null || doctor.photoUrl!.isEmpty
+              ? Icon(specialtyIcon(doctor.specialty))
+              : null,
         ),
 
         title: Text(doctor.name),
@@ -121,9 +155,9 @@ class ManageDoctorsScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Tooltip(
-              message: doctor.isActive ? 'Tap to deactivate' : 'Tap to activate',
+              message: doctor.isActive ? 'اضغط للتعطيل' : 'اضغط للتفعيل',
               child: ActionChip(
-                label: Text(doctor.isActive ? 'Active' : 'Inactive'),
+                label: Text(doctor.isActive ? 'نشط' : 'غير نشط'),
                 backgroundColor: doctor.isActive
                     ? Colors.green.shade100
                     : Colors.red.shade100,
@@ -134,7 +168,7 @@ class ManageDoctorsScreen extends StatelessWidget {
             const SizedBox(width: 12),
 
             IconButton(
-              tooltip: 'Manage Schedule',
+              tooltip: 'إدارة المواعيد',
               icon: const Icon(
                 Icons.calendar_month_outlined,
                 color: AppColors.primary,
@@ -150,7 +184,7 @@ class ManageDoctorsScreen extends StatelessWidget {
             const SizedBox(width: 4),
 
             IconButton(
-              tooltip: 'Edit Doctor',
+              tooltip: 'تعديل الطبيب',
               icon: const Icon(Icons.edit_outlined, color: AppColors.primary),
               onPressed: () => _openDoctorForm(context, clinicId, doctor),
             ),
@@ -189,19 +223,19 @@ class ManageDoctorsScreen extends StatelessWidget {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: Text(newStatus ? 'Activate Doctor' : 'Deactivate Doctor'),
+          title: Text(newStatus ? 'تفعيل الطبيب' : 'تعطيل الطبيب'),
 
           content: Text(
             newStatus
-                ? 'Are you sure you want to activate this doctor?'
-                : 'Are you sure you want to deactivate this doctor? '
-                'Patients will not be able to book new appointments.',
+                ? 'هل أنت متأكد من تفعيل هذا الطبيب؟'
+                : 'هل أنت متأكد من تعطيل هذا الطبيب؟ '
+                'لن يتمكن المرضى من حجز مواعيد جديدة.',
           ),
 
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel'),
+              child: const Text('إلغاء'),
             ),
 
             ElevatedButton(
@@ -210,7 +244,7 @@ class ManageDoctorsScreen extends StatelessWidget {
                 foregroundColor: Colors.white,
               ),
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text(newStatus ? 'Activate' : 'Deactivate'),
+              child: Text(newStatus ? 'تفعيل' : 'تعطيل'),
             ),
           ],
         );
@@ -231,8 +265,8 @@ class ManageDoctorsScreen extends StatelessWidget {
         SnackBar(
           content: Text(
             newStatus
-                ? 'Doctor activated successfully'
-                : 'Doctor deactivated successfully',
+                ? 'تم تفعيل الطبيب بنجاح'
+                : 'تم تعطيل الطبيب بنجاح',
           ),
           backgroundColor: Colors.green,
         ),
@@ -242,7 +276,7 @@ class ManageDoctorsScreen extends StatelessWidget {
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Failed to update doctor status'),
+          content: Text('فشل تحديث حالة الطبيب'),
           backgroundColor: Colors.red,
         ),
       );

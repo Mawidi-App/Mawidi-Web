@@ -33,7 +33,7 @@ void main() {
     await tester.pumpWidget(buildScreen());
     await tester.pumpAndSettle();
 
-    expect(find.text('No doctors found'), findsOneWidget);
+    expect(find.text('لا يوجد أطباء'), findsOneWidget);
   });
 
   testWidgets('Shows clinic doctors in the list', (tester) async {
@@ -49,22 +49,22 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Dr. Ahmad'), findsOneWidget);
-    expect(find.text('Active'), findsOneWidget);
+    expect(find.text('نشط'), findsOneWidget);
   });
 
   testWidgets('Shows validation messages for empty form', (tester) async {
     await tester.pumpWidget(buildScreen());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Add Doctor'));
+    await tester.tap(find.text('إضافة طبيب'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Add Doctor'));
+    await tester.tap(find.widgetWithText(ElevatedButton, 'إضافة طبيب'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Doctor name is required'), findsOneWidget);
-    expect(find.text('Specialty is required'), findsOneWidget);
-    expect(find.text('Consultation fee is required'), findsOneWidget);
-    expect(find.text('Phone number is required'), findsOneWidget);
+    expect(find.text('اسم الطبيب مطلوب'), findsOneWidget);
+    expect(find.text('التخصص مطلوب'), findsOneWidget);
+    expect(find.text('رسوم الكشف مطلوبة'), findsOneWidget);
+    expect(find.text('رقم الهاتف مطلوب'), findsOneWidget);
   });
 }

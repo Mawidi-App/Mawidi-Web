@@ -50,7 +50,7 @@ class AppointmentSlotsSection extends StatelessWidget {
                 child: Column(
                   children: [
                     const Text(
-                      'Appointment Slots',
+                      'مواعيد الحجز',
                       style: TextStyle(
                         fontSize: 12,
                         color: AppColors.textSecondary,
@@ -97,7 +97,7 @@ class AppointmentSlotsSection extends StatelessWidget {
       ),
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return const Center(child: Text('Failed to load slots'));
+          return const Center(child: Text('فشل تحميل المواعيد'));
         }
 
         if (!snapshot.hasData) {
@@ -118,7 +118,7 @@ class AppointmentSlotsSection extends StatelessWidget {
                 ),
                 SizedBox(height: 12),
                 Text(
-                  'No slots for this day',
+                  'لا توجد مواعيد لهذا اليوم',
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
@@ -126,7 +126,7 @@ class AppointmentSlotsSection extends StatelessWidget {
                 ),
                 SizedBox(height: 4),
                 Text(
-                  'Tap "Add Slot" to create one',
+                  'اضغط "إضافة موعد" لإنشاء واحد',
                   style: TextStyle(color: AppColors.textSecondary),
                 ),
               ],
@@ -172,19 +172,19 @@ class _SlotCard extends StatelessWidget {
       tint = AppColors.secondary;
       border = AppColors.primary;
       accent = AppColors.primaryDark;
-      label = 'Booked';
+      label = 'محجوز';
       icon = Icons.lock_outline;
     } else if (!slot.isAvailable) {
       tint = Colors.grey.shade100;
       border = AppColors.border;
       accent = AppColors.textSecondary;
-      label = 'Unavailable';
+      label = 'غير متاح';
       icon = Icons.block;
     } else {
       tint = Colors.green.shade50;
       border = Colors.green.shade200;
       accent = AppColors.success;
-      label = 'Available';
+      label = 'متاح';
       icon = Icons.check_circle_outline;
     }
 
@@ -210,12 +210,12 @@ class _SlotCard extends StatelessWidget {
                   PopupMenuItem(
                     value: 'toggle',
                     child: Text(
-                      slot.isAvailable ? 'Mark unavailable' : 'Mark available',
+                      slot.isAvailable ? 'تعليم كغير متاح' : 'تعليم كمتاح',
                     ),
                   ),
                   const PopupMenuItem(
                     value: 'delete',
-                    child: Text('Remove slot'),
+                    child: Text('حذف الموعد'),
                   ),
                 ],
               ),
@@ -255,14 +255,14 @@ class _SlotCard extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Remove Slot'),
+        title: const Text('حذف الموعد'),
         content: const Text(
-          'Are you sure you want to remove this appointment slot?',
+          'هل أنت متأكد من حذف هذا الموعد؟',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: const Text('إلغاء'),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -270,7 +270,7 @@ class _SlotCard extends StatelessWidget {
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Remove'),
+            child: const Text('حذف'),
           ),
         ],
       ),
@@ -283,7 +283,7 @@ class _SlotCard extends StatelessWidget {
     } catch (e) {
       if (!context.mounted) return;
 
-      final message = e is StateError ? e.message : 'Failed to remove slot';
+      final message = e is StateError ? e.message : 'فشل حذف الموعد';
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(message), backgroundColor: Colors.red),

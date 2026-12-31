@@ -8,56 +8,85 @@ import 'edit_clinic_dialog.dart';
 
 class ManageClinicsScreen extends StatelessWidget {
   final ClinicService? clinicService;
+  final bool embedded;
 
-  const ManageClinicsScreen({super.key, this.clinicService});
+  const ManageClinicsScreen({super.key, this.clinicService, this.embedded = false});
 
   @override
   Widget build(BuildContext context) {
     final service = clinicService ?? ClinicService();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: embedded ? Colors.transparent : AppColors.background,
 
-      appBar: AppBar(
-        title: const Text('Manage Clinics'),
+      appBar: embedded
+          ? null
+          : AppBar(
+        title: const Text('إدارة العيادات'),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
       ),
 
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: embedded
+          ? null
+          : FloatingActionButton.extended(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         onPressed: () => _openAddClinic(context),
         icon: const Icon(Icons.add),
-        label: const Text('Add Clinic'),
+        label: const Text('إضافة عيادة'),
       ),
 
       body: Padding(
         padding: const EdgeInsets.all(24),
-        child: StreamBuilder<List<ClinicModel>>(
-          stream: service.getClinics(),
-          builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              return const Center(child: Text('Failed to load clinics'));
-            }
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (embedded) ...[
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'إدارة العيادات',
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                  ),
+                  ElevatedButton.icon(
+                    onPressed: () => _openAddClinic(context),
+                    icon: const Icon(Icons.add),
+                    label: const Text('إضافة عيادة'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+            ],
+            Expanded(
+              child: StreamBuilder<List<ClinicModel>>(
+                stream: service.getClinics(),
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    return const Center(child: Text('فشل تحميل العيادات'));
+                  }
 
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
 
-            final clinics = snapshot.data ?? [];
+                  final clinics = snapshot.data ?? [];
 
-            if (clinics.isEmpty) {
-              return const Center(child: Text('No clinics found'));
-            }
+                  if (clinics.isEmpty) {
+                    return const Center(child: Text('لا يوجد عيادات'));
+                  }
 
-            return ListView.builder(
-              itemCount: clinics.length,
-              itemBuilder: (context, index) {
-                return _buildClinicCard(context, clinics[index]);
-              },
-            );
-          },
+                  return ListView.builder(
+                    itemCount: clinics.length,
+                    itemBuilder: (context, index) {
+                      return _buildClinicCard(context, clinics[index]);
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -84,7 +113,7 @@ class ManageClinicsScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Chip(
-              label: Text(clinic.isActive ? 'Active' : 'Inactive'),
+              label: Text(clinic.isActive ? 'نشطة' : 'غير نشطة'),
               backgroundColor: clinic.isActive
                   ? Colors.green.shade100
                   : Colors.red.shade100,
@@ -93,14 +122,14 @@ class ManageClinicsScreen extends StatelessWidget {
             const SizedBox(width: 12),
 
             IconButton(
-              tooltip: 'Edit Clinic',
+              tooltip: 'تعديل العيادة',
               icon: const Icon(Icons.edit_outlined, color: AppColors.primary),
               onPressed: () => _openEditClinic(context, clinic),
             ),
             IconButton(
               tooltip: clinic.isActive
-                  ? 'Deactivate Clinic'
-                  : 'Activate Clinic',
+                  ? 'تعطيل العيادة'
+                  : 'تفعيل العيادة',
               icon: Icon(
                 clinic.isActive ? Icons.block : Icons.check_circle_outline,
                 color: clinic.isActive ? Colors.red : Colors.green,
@@ -142,18 +171,18 @@ class ManageClinicsScreen extends StatelessWidget {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: Text(newStatus ? 'Activate Clinic' : 'Deactivate Clinic'),
+          title: Text(newStatus ? 'تفعيل العيادة' : 'تعطيل العيادة'),
 
           content: Text(
             newStatus
-                ? 'Are you sure you want to activate this clinic?'
-                : 'Are you sure you want to deactivate this clinic?',
+                ? 'هل أنت متأكد من تفعيل هذه العيادة؟'
+                : 'هل أنت متأكد من تعطيل هذه العيادة؟',
           ),
 
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel'),
+              child: const Text('إلغاء'),
             ),
 
             ElevatedButton(
@@ -162,7 +191,7 @@ class ManageClinicsScreen extends StatelessWidget {
                 foregroundColor: Colors.white,
               ),
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text(newStatus ? 'Activate' : 'Deactivate'),
+              child: Text(newStatus ? 'تفعيل' : 'تعطيل'),
             ),
           ],
         );
@@ -182,8 +211,8 @@ class ManageClinicsScreen extends StatelessWidget {
         SnackBar(
           content: Text(
             newStatus
-                ? 'Clinic activated successfully'
-                : 'Clinic deactivated successfully',
+                ? 'تم تفعيل العيادة بنجاح'
+                : 'تم تعطيل العيادة بنجاح',
           ),
           backgroundColor: Colors.green,
         ),
@@ -193,7 +222,7 @@ class ManageClinicsScreen extends StatelessWidget {
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Failed to update clinic status'),
+          content: Text('فشل تحديث حالة العيادة'),
           backgroundColor: Colors.red,
         ),
       );

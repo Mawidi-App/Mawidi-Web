@@ -1,31 +1,31 @@
 import 'package:flutter/material.dart';
 
 // Week starts Saturday and ends Friday (matches WorkingHoursModel.dayOfWeek)
-const scheduleDayNames = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+const scheduleDayNames = ['سبت', 'أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة'];
 
 const scheduleFullDayNames = [
-  'Saturday',
-  'Sunday',
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
+  'السبت',
+  'الأحد',
+  'الإثنين',
+  'الثلاثاء',
+  'الأربعاء',
+  'الخميس',
+  'الجمعة',
 ];
 
 const _monthNames = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
+  'يناير',
+  'فبراير',
+  'مارس',
+  'أبريل',
+  'مايو',
+  'يونيو',
+  'يوليو',
+  'أغسطس',
+  'سبتمبر',
+  'أكتوبر',
+  'نوفمبر',
+  'ديسمبر',
 ];
 
 // Firestore document key for a date, e.g. '2027-01-10'
@@ -35,11 +35,11 @@ String scheduleDateKey(DateTime date) {
   return '${date.year}-$m-$d';
 }
 
-// 'Saturday, January 10'
+// 'السبت، يناير 10'
 String scheduleFormattedDate(DateTime date) {
   final weekday = scheduleFullDayNames[(date.weekday + 1) % 7];
   final month = _monthNames[date.month - 1];
-  return '$weekday, $month ${date.day}';
+  return '$weekday، $month ${date.day}';
 }
 
 String formatTimeOfDay(TimeOfDay time) {
@@ -53,12 +53,12 @@ TimeOfDay parseTime(String hhmm) {
   return TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1]));
 }
 
-// '09:00' -> '9:00 AM'
+// '09:00' -> '9:00 ص'
 String displayTime(String hhmm) {
   final parts = hhmm.split(':');
   final hour24 = int.parse(parts[0]);
   final minute = parts[1];
-  final period = hour24 >= 12 ? 'PM' : 'AM';
+  final period = hour24 >= 12 ? 'م' : 'ص';
   final hour12 = hour24 % 12 == 0 ? 12 : hour24 % 12;
   return '$hour12:$minute $period';
 }

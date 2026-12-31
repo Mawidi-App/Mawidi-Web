@@ -7,11 +7,13 @@ import '../../services/clinic_service.dart';
 class ClinicProfileScreen extends StatefulWidget {
   final UserModel user;
   final ClinicService? clinicService;
+  final bool embedded;
 
   const ClinicProfileScreen({
     super.key,
     required this.user,
     this.clinicService,
+    this.embedded = false,
   });
 
   @override
@@ -45,7 +47,7 @@ class _ClinicProfileScreenState extends State<ClinicProfileScreen> {
     if (clinicId == null || clinicId.isEmpty) {
       setState(() {
         _isLoading = false;
-        _error = 'Clinic ID was not found.';
+        _error = 'لم يتم العثور على معرّف العيادة.';
       });
       return;
     }
@@ -58,7 +60,7 @@ class _ClinicProfileScreenState extends State<ClinicProfileScreen> {
       if (clinic == null) {
         setState(() {
           _isLoading = false;
-          _error = 'Clinic information was not found.';
+          _error = 'لم يتم العثور على معلومات العيادة.';
         });
         return;
       }
@@ -75,7 +77,7 @@ class _ClinicProfileScreenState extends State<ClinicProfileScreen> {
 
       setState(() {
         _isLoading = false;
-        _error = 'Failed to load clinic information.';
+        _error = 'فشل تحميل معلومات العيادة.';
       });
     }
   }
@@ -109,7 +111,7 @@ class _ClinicProfileScreenState extends State<ClinicProfileScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Clinic information updated successfully.'),
+          content: Text('تم تحديث معلومات العيادة بنجاح.'),
           backgroundColor: Colors.green,
         ),
       );
@@ -120,7 +122,7 @@ class _ClinicProfileScreenState extends State<ClinicProfileScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to update clinic information: $e'),
+          content: Text('فشل تحديث معلومات العيادة: $e'),
           backgroundColor: Colors.red,
         ),
       );
@@ -138,8 +140,11 @@ class _ClinicProfileScreenState extends State<ClinicProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Clinic Profile'),
+      backgroundColor: widget.embedded ? Colors.transparent : null,
+      appBar: widget.embedded
+          ? null
+          : AppBar(
+        title: const Text('ملف العيادة'),
         backgroundColor: const Color(0xFF0D9488),
         foregroundColor: Colors.white,
       ),
@@ -164,7 +169,7 @@ class _ClinicProfileScreenState extends State<ClinicProfileScreen> {
                   ),
                   const SizedBox(height: 16),
                   const Text(
-                    'Manage Clinic Information',
+                    'إدارة معلومات العيادة',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 24,
@@ -175,13 +180,13 @@ class _ClinicProfileScreenState extends State<ClinicProfileScreen> {
                   TextFormField(
                     controller: _nameController,
                     decoration: const InputDecoration(
-                      labelText: 'Clinic Name',
+                      labelText: 'اسم العيادة',
                       border: OutlineInputBorder(),
                       prefixIcon: Icon(Icons.local_hospital),
                     ),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Please enter clinic name.';
+                        return 'يرجى إدخال اسم العيادة.';
                       }
                       return null;
                     },
@@ -190,14 +195,14 @@ class _ClinicProfileScreenState extends State<ClinicProfileScreen> {
                   TextFormField(
                     controller: _phoneController,
                     decoration: const InputDecoration(
-                      labelText: 'Phone Number',
+                      labelText: 'رقم الهاتف',
                       border: OutlineInputBorder(),
                       prefixIcon: Icon(Icons.phone),
                     ),
                     keyboardType: TextInputType.phone,
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Please enter phone number.';
+                        return 'يرجى إدخال رقم الهاتف.';
                       }
                       return null;
                     },
@@ -206,14 +211,14 @@ class _ClinicProfileScreenState extends State<ClinicProfileScreen> {
                   TextFormField(
                     controller: _addressController,
                     decoration: const InputDecoration(
-                      labelText: 'Clinic Address',
+                      labelText: 'عنوان العيادة',
                       border: OutlineInputBorder(),
                       prefixIcon: Icon(Icons.location_on),
                     ),
                     maxLines: 2,
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Please enter clinic address.';
+                        return 'يرجى إدخال عنوان العيادة.';
                       }
                       return null;
                     },
@@ -231,7 +236,7 @@ class _ClinicProfileScreenState extends State<ClinicProfileScreen> {
                     )
                         : const Icon(Icons.save),
                     label: Text(
-                      _isSaving ? 'Saving...' : 'Save Changes',
+                      _isSaving ? 'جارِ الحفظ...' : 'حفظ التغييرات',
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF0D9488),

@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../models/doctor_model.dart';
+import '../../services/cloudinary_service.dart';
 import '../../services/doctor_service.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/specialties.dart';
+import '../../utils/specialty_icons.dart';
 
 class DoctorFormDialog extends StatefulWidget {
   final String clinicId;
@@ -32,9 +34,12 @@ class _DoctorFormDialogState extends State<DoctorFormDialog> {
   final _phoneController = TextEditingController();
 
   late final DoctorService _doctorService;
+  final _cloudinaryService = CloudinaryService();
 
   String? _selectedSpecialty;
+  String? _photoUrl;
   bool _isLoading = false;
+  bool _isUploadingPhoto = false;
 
   @override
   void initState() {
@@ -54,6 +59,26 @@ class _DoctorFormDialogState extends State<DoctorFormDialog> {
       _selectedSpecialty = Specialties.all.contains(doctor.specialty)
           ? doctor.specialty
           : null;
+      _photoUrl = doctor.photoUrl;
+    }
+  }
+
+  Future<void> _pickPhoto() async {
+    setState(() => _isUploadingPhoto = true);
+
+    try {
+      final url = await _cloudinaryService.pickAndUploadImage();
+      if (url != null) setState(() => _photoUrl = url);
+    } catch (e) {
+      if (!mounted) return;
+
+      final message = e is StateError ? e.message : 'تعذر رفع الصورة: $e';
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message), backgroundColor: Colors.red),
+      );
+    } finally {
+      if (mounted) setState(() => _isUploadingPhoto = false);
     }
   }
 
@@ -65,7 +90,7 @@ class _DoctorFormDialogState extends State<DoctorFormDialog> {
         backgroundColor: AppColors.white,
 
         title: Text(
-          widget.isEditing ? 'Edit Doctor' : 'Add New Doctor',
+          widget.isEditing ? 'تعديل الطبيب' : 'إضافة طبيب جديد',
           style: const TextStyle(
             color: AppColors.textPrimary,
             fontWeight: FontWeight.bold,
@@ -80,29 +105,41 @@ class _DoctorFormDialogState extends State<DoctorFormDialog> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  Center(child: _buildPhotoPicker()),
+
+                  const SizedBox(height: 20),
+
                   _buildTextField(
                     controller: _nameController,
-                    label: 'Doctor Name',
-                    icon: Icons.person_outline,
+                    label: 'اسم الطبيب',
                     validator: _validateName,
                   ),
 
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
 
                   DropdownButtonFormField<String>(
                     initialValue: _selectedSpecialty,
                     decoration: InputDecoration(
-                      labelText: 'Specialty',
-                      prefixIcon: const Icon(Icons.medical_services_outlined),
+                      labelText: 'التخصص',
+                      filled: true,
+                      fillColor: AppColors.background,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
                       ),
                     ),
                     items: Specialties.all
                         .map(
                           (specialty) => DropdownMenuItem(
                         value: specialty,
-                        child: Text(specialty),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(specialtyIcon(specialty), size: 17, color: AppColors.primary),
+                            const SizedBox(width: 8),
+                            Text(specialty),
+                          ],
+                        ),
                       ),
                     )
                         .toList(),
@@ -110,15 +147,14 @@ class _DoctorFormDialogState extends State<DoctorFormDialog> {
                         ? null
                         : (value) => setState(() => _selectedSpecialty = value),
                     validator: (value) =>
-                    value == null ? 'Specialty is required' : null,
+                    value == null ? 'التخصص مطلوب' : null,
                   ),
 
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
 
                   _buildTextField(
                     controller: _feeController,
-                    label: 'Consultation Fee',
-                    icon: Icons.payments_outlined,
+                    label: 'رسوم الكشف (₪)',
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
@@ -128,12 +164,11 @@ class _DoctorFormDialogState extends State<DoctorFormDialog> {
                     validator: _validateFee,
                   ),
 
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
 
                   _buildTextField(
                     controller: _phoneController,
-                    label: 'Phone Number',
-                    icon: Icons.phone_outlined,
+                    label: 'رقم الهاتف',
                     keyboardType: TextInputType.phone,
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9+]')),
@@ -149,7 +184,7 @@ class _DoctorFormDialogState extends State<DoctorFormDialog> {
         actions: [
           TextButton(
             onPressed: _isLoading ? null : () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: const Text('إلغاء'),
           ),
 
           ElevatedButton(
@@ -167,7 +202,7 @@ class _DoctorFormDialogState extends State<DoctorFormDialog> {
                 color: Colors.white,
               ),
             )
-                : Text(widget.isEditing ? 'Save Changes' : 'Add Doctor'),
+                : Text(widget.isEditing ? 'حفظ التغييرات' : 'إضافة طبيب'),
           ),
         ],
       ),
@@ -178,7 +213,6 @@ class _DoctorFormDialogState extends State<DoctorFormDialog> {
   Widget _buildTextField({
     required TextEditingController controller,
     required String label,
-    required IconData icon,
     required String? Function(String?) validator,
     TextInputType keyboardType = TextInputType.text,
     List<TextInputFormatter>? inputFormatters,
@@ -190,10 +224,50 @@ class _DoctorFormDialogState extends State<DoctorFormDialog> {
       enabled: !_isLoading,
       decoration: InputDecoration(
         labelText: label,
-        prefixIcon: Icon(icon),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        filled: true,
+        fillColor: AppColors.background,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
+        ),
       ),
       validator: validator,
+    );
+  }
+
+  // Photo picker avatar
+  Widget _buildPhotoPicker() {
+    return GestureDetector(
+      onTap: _isLoading || _isUploadingPhoto ? null : _pickPhoto,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          CircleAvatar(
+            radius: 44,
+            backgroundColor: AppColors.secondary,
+            backgroundImage: _photoUrl != null && _photoUrl!.isNotEmpty
+                ? NetworkImage(_photoUrl!)
+                : null,
+            child: _isUploadingPhoto
+                ? const CircularProgressIndicator(strokeWidth: 2)
+                : (_photoUrl == null || _photoUrl!.isEmpty)
+                ? const Icon(Icons.person_outline, size: 40, color: AppColors.primaryDark)
+                : null,
+          ),
+          Positioned(
+            bottom: -2,
+            left: -2,
+            child: Container(
+              padding: const EdgeInsets.all(6),
+              decoration: const BoxDecoration(
+                color: AppColors.primary,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.camera_alt_outlined, size: 16, color: Colors.white),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -201,8 +275,8 @@ class _DoctorFormDialogState extends State<DoctorFormDialog> {
   String? _validateName(String? value) {
     final name = value?.trim() ?? '';
 
-    if (name.isEmpty) return 'Doctor name is required';
-    if (name.length < 3) return 'Name must be at least 3 characters';
+    if (name.isEmpty) return 'اسم الطبيب مطلوب';
+    if (name.length < 3) return 'يجب أن يتكون الاسم من 3 أحرف على الأقل';
 
     return null;
   }
@@ -210,13 +284,13 @@ class _DoctorFormDialogState extends State<DoctorFormDialog> {
   String? _validateFee(String? value) {
     final text = value?.trim() ?? '';
 
-    if (text.isEmpty) return 'Consultation fee is required';
+    if (text.isEmpty) return 'رسوم الكشف مطلوبة';
 
     final fee = double.tryParse(text);
 
-    if (fee == null) return 'Enter a valid amount';
-    if (fee <= 0) return 'Fee must be greater than 0';
-    if (fee > 10000) return 'Fee is too high';
+    if (fee == null) return 'أدخل مبلغاً صحيحاً';
+    if (fee <= 0) return 'يجب أن تكون الرسوم أكبر من 0';
+    if (fee > 10000) return 'الرسوم مرتفعة جداً';
 
     return null;
   }
@@ -224,9 +298,9 @@ class _DoctorFormDialogState extends State<DoctorFormDialog> {
   String? _validatePhone(String? value) {
     final phone = value?.trim() ?? '';
 
-    if (phone.isEmpty) return 'Phone number is required';
+    if (phone.isEmpty) return 'رقم الهاتف مطلوب';
     if (!RegExp(r'^\+?[0-9]{9,15}$').hasMatch(phone)) {
-      return 'Enter a valid phone number';
+      return 'أدخل رقم هاتف صحيح';
     }
 
     return null;
@@ -248,6 +322,7 @@ class _DoctorFormDialogState extends State<DoctorFormDialog> {
             specialty: _selectedSpecialty,
             consultationFee: fee,
             phone: _phoneController.text.trim(),
+            photoUrl: _photoUrl ?? _cloudinaryService.defaultAvatarUrl,
           ),
         );
       } else {
@@ -257,6 +332,7 @@ class _DoctorFormDialogState extends State<DoctorFormDialog> {
           specialty: _selectedSpecialty!,
           consultationFee: fee,
           phone: _phoneController.text,
+          photoUrl: _photoUrl ?? _cloudinaryService.defaultAvatarUrl,
         );
       }
 
@@ -266,8 +342,8 @@ class _DoctorFormDialogState extends State<DoctorFormDialog> {
         SnackBar(
           content: Text(
             widget.isEditing
-                ? 'Doctor updated successfully'
-                : 'Doctor added successfully',
+                ? 'تم تحديث بيانات الطبيب بنجاح'
+                : 'تم إضافة الطبيب بنجاح',
           ),
           backgroundColor: Colors.green,
         ),
@@ -277,15 +353,12 @@ class _DoctorFormDialogState extends State<DoctorFormDialog> {
     } catch (e) {
       if (!mounted) return;
 
+      final fallback = widget.isEditing
+          ? 'فشل تحديث بيانات الطبيب'
+          : 'فشل إضافة الطبيب';
+
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            widget.isEditing
-                ? 'Failed to update doctor'
-                : 'Failed to add doctor',
-          ),
-          backgroundColor: Colors.red,
-        ),
+        SnackBar(content: Text('$fallback: $e'), backgroundColor: Colors.red),
       );
     } finally {
       if (mounted) setState(() => _isLoading = false);
