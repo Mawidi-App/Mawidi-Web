@@ -31,7 +31,7 @@ class _EditClinicDialogState extends State<EditClinicDialog> {
         backgroundColor: AppColors.white,
 
         title: const Text(
-          'Edit Clinic',
+          'تعديل العيادة',
           style: TextStyle(
             color: AppColors.textPrimary,
             fontWeight: FontWeight.bold,
@@ -48,7 +48,7 @@ class _EditClinicDialogState extends State<EditClinicDialog> {
                 children: [
                   _buildTextField(
                     controller: _nameController,
-                    label: 'Clinic Name',
+                    label: 'اسم العيادة',
                     icon: Icons.local_hospital_outlined,
                   ),
 
@@ -58,7 +58,7 @@ class _EditClinicDialogState extends State<EditClinicDialog> {
                     initialValue: widget.clinic.email,
                     enabled: false,
                     decoration: InputDecoration(
-                      labelText: 'Manager Email',
+                      labelText: 'بريد المدير الإلكتروني',
                       prefixIcon: const Icon(Icons.email_outlined),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
@@ -70,7 +70,7 @@ class _EditClinicDialogState extends State<EditClinicDialog> {
 
                   _buildTextField(
                     controller: _phoneController,
-                    label: 'Phone Number',
+                    label: 'رقم الهاتف',
                     icon: Icons.phone_outlined,
                     keyboardType: TextInputType.phone,
                   ),
@@ -79,7 +79,7 @@ class _EditClinicDialogState extends State<EditClinicDialog> {
 
                   _buildTextField(
                     controller: _addressController,
-                    label: 'Clinic Address',
+                    label: 'عنوان العيادة',
                     icon: Icons.location_on_outlined,
                   ),
                 ],
@@ -91,7 +91,7 @@ class _EditClinicDialogState extends State<EditClinicDialog> {
         actions: [
           TextButton(
             onPressed: _isLoading ? null : () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: const Text('إلغاء'),
           ),
 
           ElevatedButton(
@@ -109,7 +109,7 @@ class _EditClinicDialogState extends State<EditClinicDialog> {
                       color: Colors.white,
                     ),
                   )
-                : const Text('Save Changes'),
+                : const Text('حفظ التغييرات'),
           ),
         ],
       ),
@@ -145,7 +145,7 @@ class _EditClinicDialogState extends State<EditClinicDialog> {
       ),
       validator: (value) {
         if (value == null || value.trim().isEmpty) {
-          return '$label is required';
+          return 'حقل "$label" مطلوب';
         }
 
         return null;
@@ -179,7 +179,7 @@ class _EditClinicDialogState extends State<EditClinicDialog> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Clinic updated successfully'),
+          content: Text('تم تحديث العيادة بنجاح'),
           backgroundColor: Colors.green,
         ),
       );
@@ -190,7 +190,7 @@ class _EditClinicDialogState extends State<EditClinicDialog> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Failed to update clinic'),
+          content: Text('فشل تحديث العيادة'),
           backgroundColor: Colors.red,
         ),
       );

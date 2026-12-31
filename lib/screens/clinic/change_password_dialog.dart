@@ -25,7 +25,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
     return PopScope(
       canPop: !_isLoading,
       child: AlertDialog(
-        title: const Text('Change Password'),
+        title: const Text('تغيير كلمة المرور'),
 
         content: SizedBox(
           width: 400,
@@ -40,12 +40,12 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                     obscureText: true,
                     enabled: !_isLoading,
                     decoration: const InputDecoration(
-                      labelText: 'Current Password',
+                      labelText: 'كلمة المرور الحالية',
                       border: OutlineInputBorder(),
                     ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Enter current password';
+                        return 'أدخل كلمة المرور الحالية';
                       }
                       return null;
                     },
@@ -58,16 +58,16 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                     obscureText: true,
                     enabled: !_isLoading,
                     decoration: const InputDecoration(
-                      labelText: 'New Password',
+                      labelText: 'كلمة المرور الجديدة',
                       border: OutlineInputBorder(),
                     ),
                     validator: (value) {
                       if (value == null || value.length < 8) {
-                        return 'Use at least 8 characters';
+                        return 'استخدم 8 أحرف على الأقل';
                       }
 
                       if (value == _currentController.text) {
-                        return 'Choose a different password';
+                        return 'اختر كلمة مرور مختلفة';
                       }
 
                       return null;
@@ -81,12 +81,12 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                     obscureText: true,
                     enabled: !_isLoading,
                     decoration: const InputDecoration(
-                      labelText: 'Confirm Password',
+                      labelText: 'تأكيد كلمة المرور',
                       border: OutlineInputBorder(),
                     ),
                     validator: (value) {
                       if (value != _newController.text) {
-                        return 'Passwords do not match';
+                        return 'كلمتا المرور غير متطابقتين';
                       }
                       return null;
                     },
@@ -100,7 +100,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
         actions: [
           TextButton(
             onPressed: _isLoading ? null : () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: const Text('إلغاء'),
           ),
 
           ElevatedButton(
@@ -118,7 +118,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                       color: Colors.white,
                     ),
                   )
-                : const Text('Change Password'),
+                : const Text('تغيير كلمة المرور'),
           ),
         ],
       ),
@@ -140,7 +140,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Password changed successfully'),
+          content: Text('تم تغيير كلمة المرور بنجاح'),
           backgroundColor: Colors.green,
         ),
       );
@@ -152,7 +152,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Unable to change password. Check your current password and try again.',
+            'تعذر تغيير كلمة المرور. تحقق من كلمة المرور الحالية وحاول مرة أخرى.',
           ),
           backgroundColor: Colors.red,
         ),

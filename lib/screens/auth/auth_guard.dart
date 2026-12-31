@@ -102,7 +102,7 @@ class AuthGuard extends StatelessWidget {
             const Icon(Icons.lock_outline, size: 65, color: AppColors.error),
             const SizedBox(height: 20),
             const Text(
-              'Access Denied',
+              'تم رفض الوصول',
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 20),
@@ -110,7 +110,7 @@ class AuthGuard extends StatelessWidget {
               onPressed: () async {
                 await FirebaseAuth.instance.signOut();
               },
-              child: const Text('Sign Out'),
+              child: const Text('تسجيل الخروج'),
             ),
           ],
         ),

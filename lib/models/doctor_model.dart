@@ -6,6 +6,7 @@ class DoctorModel {
   final double consultationFee;
   final String phone;
   final bool isActive;
+  final String? photoUrl;
 
   DoctorModel({
     required this.id,
@@ -15,6 +16,7 @@ class DoctorModel {
     required this.consultationFee,
     required this.phone,
     required this.isActive,
+    this.photoUrl,
   });
 
   factory DoctorModel.fromMap(String id, Map<String, dynamic> map) {
@@ -26,6 +28,7 @@ class DoctorModel {
       consultationFee: (map['consultationFee'] as num?)?.toDouble() ?? 0,
       phone: map['phone'] ?? '',
       isActive: map['isActive'] ?? false,
+      photoUrl: map['photoUrl'] as String?,
     );
   }
 
@@ -37,6 +40,7 @@ class DoctorModel {
       'consultationFee': consultationFee,
       'phone': phone,
       'isActive': isActive,
+      'photoUrl': photoUrl,
     };
   }
 
@@ -46,6 +50,7 @@ class DoctorModel {
     double? consultationFee,
     String? phone,
     bool? isActive,
+    String? photoUrl,
   }) {
     return DoctorModel(
       id: id,
@@ -55,6 +60,7 @@ class DoctorModel {
       consultationFee: consultationFee ?? this.consultationFee,
       phone: phone ?? this.phone,
       isActive: isActive ?? this.isActive,
+      photoUrl: photoUrl ?? this.photoUrl,
     );
   }
 }

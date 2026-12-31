@@ -45,13 +45,13 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
 
       setState(() {
-        _errorMessage = 'Unable to sign in. Check your credentials.';
+        _errorMessage = 'تعذر تسجيل الدخول. تحقق من بيانات الدخول.';
       });
     } catch (e) {
       if (!mounted) return;
 
       setState(() {
-        _errorMessage = 'Access denied or sign-in unavailable.';
+        _errorMessage = 'تم رفض الوصول أو تسجيل الدخول غير متاح.';
       });
     } finally {
       if (mounted) {
@@ -125,7 +125,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 30),
 
                   const Text(
-                    'Mawidi',
+                    'موعدي',
                     style: TextStyle(
                       fontSize: 48,
                       fontWeight: FontWeight.bold,
@@ -136,14 +136,14 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 12),
 
                   const Text(
-                    'Your Health, On Time.',
+                    'صحتك، في وقتها.',
                     style: TextStyle(fontSize: 20, color: AppColors.secondary),
                   ),
 
                   const SizedBox(height: 20),
 
                   const Text(
-                    'Healthcare Management Platform',
+                    'منصة إدارة الرعاية الصحية',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 16, color: AppColors.white),
                   ),
@@ -226,7 +226,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: const Text(
-                        'Mawidi Portal',
+                        'بوابة موعدي',
                         style: TextStyle(
                           color: AppColors.primaryDark,
                           fontSize: 12,
@@ -239,7 +239,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 24),
 
                   const Text(
-                    'Welcome back!',
+                    'أهلاً بعودتك!',
                     style: TextStyle(
                       fontSize: 32,
                       fontWeight: FontWeight.bold,
@@ -250,7 +250,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 8),
 
                   const Text(
-                    'Sign in to manage Mawidi platform.',
+                    'سجّل الدخول لإدارة منصة موعدي.',
                     style: TextStyle(
                       fontSize: 15,
                       color: AppColors.textSecondary,
@@ -261,7 +261,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                   // Email label
                   const Text(
-                    'Email address',
+                    'البريد الإلكتروني',
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
@@ -276,17 +276,17 @@ class _LoginScreenState extends State<LoginScreen> {
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.next,
                     decoration: _inputDecoration(
-                      hint: 'Enter your email',
+                      hint: 'أدخل بريدك الإلكتروني',
                       icon: Icons.email_outlined,
                     ),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Please enter your email';
+                        return 'يرجى إدخال بريدك الإلكتروني';
                       }
 
                       if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                           .hasMatch(value.trim())) {
-                        return 'Enter a valid email';
+                        return 'أدخل بريداً إلكترونياً صحيحاً';
                       }
 
                       return null;
@@ -297,7 +297,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                   // Password label
                   const Text(
-                    'Password',
+                    'كلمة المرور',
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
@@ -312,7 +312,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     obscureText: _obscurePassword,
                     textInputAction: TextInputAction.done,
                     decoration: _inputDecoration(
-                      hint: 'Enter your password',
+                      hint: 'أدخل كلمة المرور',
                       icon: Icons.lock_outline,
                       suffixIcon: IconButton(
                         icon: Icon(
@@ -329,7 +329,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter your password';
+                        return 'يرجى إدخال كلمة المرور';
                       }
 
                       return null;
@@ -381,7 +381,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             )
                           : const Text(
-                              'Sign In',
+                              'تسجيل الدخول',
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
@@ -393,7 +393,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 24),
 
                   const Text(
-                    'Authorized access only',
+                    'الوصول للمخولين فقط',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 12,

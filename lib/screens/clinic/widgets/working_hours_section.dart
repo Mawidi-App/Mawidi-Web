@@ -37,7 +37,7 @@ class WorkingHoursSection extends StatelessWidget {
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20),
                 child: Text(
-                  'Weekly Working Hours',
+                  'ساعات العمل الأسبوعية',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
@@ -122,7 +122,7 @@ class _DayPill extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             Text(
-              isWorking ? '${hours.startTime}-${hours.endTime}' : 'Off',
+              isWorking ? '${hours.startTime}-${hours.endTime}' : 'عطلة',
               style: TextStyle(
                 fontSize: 10,
                 color: isWorking ? Colors.white70 : AppColors.textSecondary,

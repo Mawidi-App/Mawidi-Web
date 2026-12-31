@@ -37,7 +37,7 @@ class _ManageScheduleScreenState extends State<ManageScheduleScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Doctor Schedule'),
+        title: const Text('جدول الطبيب'),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
       ),
@@ -69,7 +69,7 @@ class _ManageScheduleScreenState extends State<ManageScheduleScreen> {
         foregroundColor: Colors.white,
         onPressed: _openAddSlotDialog,
         icon: const Icon(Icons.add),
-        label: const Text('Add Slot'),
+        label: const Text('إضافة موعد'),
       ),
     );
   }

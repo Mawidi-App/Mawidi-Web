@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../models/doctor_model.dart';
 import '../../../utils/app_colors.dart';
+import '../../../utils/specialty_icons.dart';
 
 // Gradient profile banner shown at the top of ManageScheduleScreen
 class DoctorScheduleHeader extends StatelessWidget {
@@ -23,10 +24,15 @@ class DoctorScheduleHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const CircleAvatar(
+          CircleAvatar(
             radius: 28,
             backgroundColor: Colors.white24,
-            child: Icon(Icons.person, color: Colors.white, size: 30),
+            backgroundImage: doctor.photoUrl != null && doctor.photoUrl!.isNotEmpty
+                ? NetworkImage(doctor.photoUrl!)
+                : null,
+            child: doctor.photoUrl == null || doctor.photoUrl!.isEmpty
+                ? Icon(specialtyIcon(doctor.specialty), color: Colors.white, size: 30)
+                : null,
           ),
           const SizedBox(width: 16),
           Expanded(

@@ -20,25 +20,25 @@ void main() {
 
     // Assert
     expect(find.byType(TextFormField), findsNWidgets(2));
-    expect(find.text('Sign In'), findsOneWidget);
+    expect(find.text('تسجيل الدخول'), findsOneWidget);
 
     // Act
-    await tester.ensureVisible(find.text('Sign In'));
-    await tester.tap(find.text('Sign In'));
+    await tester.ensureVisible(find.text('تسجيل الدخول'));
+    await tester.tap(find.text('تسجيل الدخول'));
     await tester.pumpAndSettle();
 
     // Assert
-    expect(find.text('Please enter your email'), findsOneWidget);
-    expect(find.text('Please enter your password'), findsOneWidget);
+    expect(find.text('يرجى إدخال بريدك الإلكتروني'), findsOneWidget);
+    expect(find.text('يرجى إدخال كلمة المرور'), findsOneWidget);
 
     // Act
     await tester.enterText(find.byType(TextFormField).first, 'admin');
-    await tester.ensureVisible(find.text('Sign In'));
-    await tester.tap(find.text('Sign In'));
+    await tester.ensureVisible(find.text('تسجيل الدخول'));
+    await tester.tap(find.text('تسجيل الدخول'));
     await tester.pumpAndSettle();
 
     // Assert
-    expect(find.text('Enter a valid email'), findsOneWidget);
+    expect(find.text('أدخل بريداً إلكترونياً صحيحاً'), findsOneWidget);
   });
 
   testWidgets('Password is hidden by default', (tester) async {

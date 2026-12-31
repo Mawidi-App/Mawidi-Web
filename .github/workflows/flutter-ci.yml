@@ -32,6 +32,12 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Create .env for CI
+        run: |
+          echo "CLOUDINARY_CLOUD_NAME=" >> .env
+          echo "CLOUDINARY_UPLOAD_PRESET=" >> .env
+          echo "CLOUDINARY_DEFAULT_AVATAR_URL=" >> .env
+
       - name: Analyze code
         run: flutter analyze
 
